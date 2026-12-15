@@ -23,7 +23,7 @@ test('public export contains only explicitly permitted NEN sources',()=>{
  }
  for(const s of pub.sources)assert.ok(['n-e-n.ru','www.n-e-n.ru'].includes(new URL(s.url).hostname));
 });
-test('new collections, home order, pairs and hidden phrasebook',()=>{
+test('new collections, home order, pairs and public phrasebook',()=>{
  const home=read('dist/index.html');const order=['nisheviy','cringe','aura','brainrot','crush','sigma','skuf','lor','looksmaxxing','gosting','pickme','six-seven','emoji-skull','emoji-cry'];const section=read('dist/collections/start-here.html');let prev=-1;for(const slug of order){const pos=section.indexOf('/term/'+slug+'"');assert.ok(pos>prev,slug);prev=pos;}
  for(const t of d.taxonomy.collections)assert.ok(read('dist/collections/'+t.id+'.html').includes(typeset(t.title)));
  const pairs=read('dist/category/past.html');assert.equal((pairs.match(/class="pair-card"/g)||[]).length,68);assert.ok(pairs.includes(typeset('на душе пусто')));
@@ -31,8 +31,9 @@ test('new collections, home order, pairs and hidden phrasebook',()=>{
  const positions=['aria-label="Разделы энциклопедии"','Слово дня',typeset('<h2 class="eyebrow">Для олдов</h2>'),'Что новенького?','href="/catalog#query"',typeset('<h3 class="tile-title">С чего начать?</h3>'),'<h3 class="tile-title">Слова года: самое актуальное</h3>','class="text-link" href="/collections"'].map(s=>home.indexOf(s));
  assert.ok(positions.every((p,i)=>p>=0&&(!i||p>positions[i-1])));
  for(const id of ['slang','memes','trends','gestures','aesthetics','people','cringe','past']) assert.match(home,new RegExp('href="/category/'+id+'"><img [^>]+><span>[^<]+</span></a>'));
- assert.doesNotMatch(home,/поводы поговорить|Все понятия|href="\/translate"/);
- assert.ok(!read('dist/translate.html').includes('id="phrasebook"'));
+ assert.doesNotMatch(home,/поводы поговорить|Все понятия/);
+ assert.match(home,/href="\/translate"/);
+ assert.ok(read('dist/translate.html').includes('id="phrasebook"'));
  assert.equal(search(pub,{q:'  НИШЕВЫЙ  '})[0].slug,'nisheviy');assert.equal(search(pub,{q:'brainrot'})[0].slug,'brainrot');assert.equal(search(pub,{q:'krash'})[0].slug,'crush');assert.ok(search(pub,{q:'капуст'}).some(c=>c.slug==='kapusta'));
 });
 test('fallback topics are links, not translations; negation preserved',()=>{

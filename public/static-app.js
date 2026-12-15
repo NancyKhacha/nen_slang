@@ -315,8 +315,8 @@ if (daySlot) {
 
 if (path === '/play') {
  const root = document.querySelector('[data-game]');
- Promise.all([loadCatalog(), import('./modules/game.mjs')])
-  .then(([data, {startGame}]) => startGame(root, data))
+ Promise.all([loadCatalog(), import('./modules/battle.mjs')])
+  .then(([data, {startBattle}]) => startBattle(root, data))
   .catch(() => { root.textContent = 'Игра не загрузилась. Обновите страницу или откройте сравнения ниже.'; });
 }
 
@@ -339,7 +339,7 @@ if (queryField) {
  queryField.addEventListener('blur', () => document.body.classList.remove('keyboard-visible'));
  window.visualViewport?.addEventListener('resize', bringIntoView);
  if (queryField.closest('.catalog-controls')) window.visualViewport?.addEventListener('scroll', bringIntoView);
- if (path === '/catalog') {
+ if (path === '/catalog' || path === '/translate') {
   document.querySelector('.mobile-nav a[aria-current]')?.addEventListener('click', event => {
    event.preventDefault();
    queryField.focus();

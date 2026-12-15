@@ -1,3 +1,4 @@
+import {battleRounds,verdict} from '../src/battle.mjs';
 import {questions} from '../src/game.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,7 +31,6 @@ test('daily word and random pool stay current; phrasebook works without API',()=
  const pool=currentPool(allConcepts(data));assert.ok(pool.length>1);assert.ok(pool.every(isCurrent));
  const a=wordOfDay(pool,new Date('2026-12-13T00:00:00Z')),b=wordOfDay(pool,new Date('2026-12-13T23:59:59Z')),c=wordOfDay(pool,new Date('2026-12-14T00:00:00Z'));
  assert.equal(a.id,b.id);assert.notEqual(a.id,c.id);
- // Phrasebook is hidden because the independent browser acceptance threshold was not met.
  assert.equal(phraseMatches(data,'мне всё равно').items.length,0);assert.ok(phraseMatches(data,'классно').items.some(x=>x.card.slug==='imba'));assert.ok(phraseMatches(data,'krash').items.some(x=>x.card.slug==='crush'));assert.equal(phraseMatches(data,'квантовый огурец').items.length,0);
 });
 test('published output contains no disabled routes or runtime database code',()=>{
@@ -141,7 +141,7 @@ test('mobile navigation and five unique playable editorial questions', () => {
  const html = readFileSync(resolve(root,'dist/play.html'),'utf8');
  assert.match(html, /data-game/);
  const nav = html.match(/<nav class="mobile-nav".*?<\/nav>/)[0];
- assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), ['/', '/catalog', '/random', '/collections', '/play']);
+ assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), ['/', '/catalog', '/random', '/translate', '/play']);
  assert.match(nav, /href="\/play" aria-current="page"/);
  for (let i = 0; i < 50; i++) {
   const round = questions(data);
@@ -165,4 +165,34 @@ test('every result has a short explanation and its own illustration', () => {
   assert.ok(html.includes('id="word-' + c.slug + '"'));
   assert.ok(html.includes(esc(typeset(termShareCopy(c).lead))));
  }
+});
+
+test('two balanced rounds with distinct answers, verdict and playable solo mode',()=>{
+ for(let n=0;n<40;n++){
+  const rounds=battleRounds(data);
+  assert.deepEqual(rounds.map(x=>x.length),[5,5]);
+  assert.equal(new Set(rounds.flat().map(q=>q.prompt)).size,10);
+  for(const q of rounds.flat()){
+   assert.equal(new Set(q.options).size,3);
+   assert.ok(q.options.includes(q.answer));
+   assert.ok(q.detail);
+  }
+  for(const q of rounds[0])assert.ok(q.card&&!q.card.categories.includes('past'));
+  for(const q of rounds[1])if(q.card)assert.ok(q.card.categories.includes('past'));
+ }
+ assert.match(verdict(1,1),/Ничья/);
+ assert.match(verdict(5,2),/Родители/);
+ assert.match(verdict(1,3),/Подростки/);
+});
+test('phrasebook acceptance, personal phrasing, old expressions and negation',()=>{
+ const sample=JSON.parse(readFileSync(resolve(root,'NEN_CODEX_PACKAGE_v5/NEN_phrasebook_acceptance.json'),'utf8'));
+ const actual=query=>phraseMatches(data,query).items.map(x=>x.card.slug);
+ for(const {query,expectedSlugs} of sample){
+  const found=actual(query);
+  if(expectedSlugs.length)assert.ok(expectedSlugs.includes(found[0]),query);
+  else assert.deepEqual(found,[],query);
+ }
+ for(const q of ['ты мне нравишься','ты мне очень нравишься','я в тебя влюбилась','Как сказать по-подростковому «ты мне нравишься»?'])assert.equal(actual(q)[0],'crush');
+ for(const q of ['ты мне не нравишься','мне нравится пицца','я в тебя не влюблена'])assert.deepEqual(actual(q),[]);
+ assert.equal(actual('весь кайф обломал')[0],'minus-vibe');
 });

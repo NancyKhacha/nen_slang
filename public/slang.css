@@ -57,7 +57,7 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 .brand { display: inline-flex; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; }
 .brand img { flex: none; }
 .brand span { font: 500 14px/1.25 var(--display); }
-.nav { display: flex; align-items: center; column-gap: clamp(16px, 3.3vw, 48px); }
+.nav { display: flex; align-items: center; column-gap: clamp(16px, 2.4vw, 36px); }
 .nav a, .about-mobile { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: none; }
 .nav a[aria-current], .mobile-nav a[aria-current] { color: var(--accent); }
 .nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 1px; }
@@ -462,7 +462,7 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
     width: min(460px, calc(100% - 20px - env(safe-area-inset-right) - env(safe-area-inset-left)));
     margin-inline: auto;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: 1fr .85fr .95fr 1.33fr .82fr;
     min-height: 60px;
     padding-inline: 4px;
     border-radius: 32px;
@@ -578,4 +578,76 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
   .mobile-nav a { font-size: 10px; }
   .topic-index span { font-size: 12px; }
   .daily-side .eyebrow { font-size: 10px; }
+}
+
+/* Переводчик */
+.phrases { max-width: 700px; overflow-wrap: anywhere; }
+.phrases h1 { margin: 8px 0 14px; font-size: clamp(34px, 7vw, 62px); }
+.phrases h1 + p { max-width: 52ch; color: var(--soft); }
+.phrases form { margin: 22px 0; scroll-margin-top: 16px; }
+.phrases input { scroll-margin-top: 16px; }
+.phrase-samples h2 { font-size: 23px; margin: 30px 0 14px; }
+.phrase-samples button, .sample-line {
+ display: flex; width: 100%; align-items: center; gap: 14px; text-align: left;
+ padding: 12px 0; border: 0; background: transparent; border-top: 1px solid var(--divider);
+}
+.phrase-samples button { font: 600 19px/1.2 var(--display); }
+.phrase-samples button:hover, .phrase-samples svg { color: var(--accent); }
+.phrase-samples img { width: 54px; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); }
+.phrase-samples svg, .sample-line button { margin-left: auto; }
+.phrase-answer { margin: 24px 0; }
+.phrase-answer + .phrase-answer { padding-top: 24px; border-top: 2px solid var(--accent); }
+.phrase-answer header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.phrase-answer figure { flex: 0 0 min(28%, 116px); }
+.phrase-answer img { aspect-ratio: 1; object-fit: cover; border-radius: var(--r); }
+.phrase-answer figcaption { font-size: 10px; }
+.phrase-answer h2 { margin: 6px 0; font-size: clamp(30px,6vw,48px); }
+.phrase-answer h2 a { text-decoration: none; }
+.phrase-answer > p { margin: 14px 0 22px; color: var(--soft); }
+.sample-line p { font: 600 21px/1.25 var(--display); margin-top: 3px; }
+.sample-line small { color: var(--soft); }
+.sample-line button { padding: 6px; min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 13px; color: #6539a9; }
+.sample-line svg { width: 22px; height: 22px; }
+.phrase-empty a, .phrase-answer .text-link { display: flex; align-items: center; min-height: 44px; }
+.phrase-empty { margin-bottom: 20px; }
+/* Игра на одном телефоне */
+.game > h1 { scroll-margin-top: 18px; }
+@media (max-width: 900px) {
+ .game { min-height: calc(100svh - 59px); }
+ .game:has(.battle-progress) > .text-link { display: none; }
+ .game-choices button { touch-action: manipulation; }
+}
+.game:has(.battle-lobby) { text-align: center; }
+.game:has(.battle-lobby) [data-game] { margin-top: 10px; }
+.battle-lobby { max-width: 450px; margin: auto; }
+.battle-lobby > p:first-child { font-weight: 600; color: #6539a9; }
+.battle-lobby > .button { margin: 20px auto 4px; display: flex; min-width: 210px; min-height: 50px; font-size: 16px; }
+.duel-art { display: flex; justify-content: center; align-items: center; margin: 28px auto; max-width: 380px; }
+.duel-art img { width: 45%; border-radius: var(--r); transform: rotate(-6deg); }
+.duel-art img:last-child { transform: rotate(6deg); }
+.duel-art b { display: grid; place-items: center; border-radius: 50%; width: 18%; aspect-ratio: 1; background: var(--ink); color: white; z-index: 1; margin: 0 -7%; font: italic 800 24px var(--display); transform: rotate(-8deg); }
+.game .plain { min-height: 44px; font-size: 15px; font-weight: 600; border: none; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.battle-progress { display: flex; justify-content: space-between; font-size: 14px; color: #6539a9; font-weight: 600; border-top: 1px solid var(--divider); padding: 12px 0 16px; }
+.game-choices.battle-choices { display: grid; }
+.game-choices.battle-choices button { width: 100%; text-align: start; line-height: 1.3; min-height: 50px; }
+.game-feedback strong { font: 700 20px var(--display); }
+.battle-score, .battle-actions { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px auto; }
+.battle-score { font: 600 clamp(16px, 4vw, 22px) var(--display); }
+.battle-score strong { font-size: clamp(28px, 7vw, 46px); color: #6539a9; white-space: nowrap; }
+.battle-review { text-align: left; border-block: 1px solid var(--divider); }
+.battle-review summary { font-weight: 600; padding: 14px 0; cursor: pointer; }
+.battle-review ol { padding-left: 22px; }
+.battle-review li { padding: 7px 0; }
+.battle-review li p { font-size: 14px; color: var(--soft); }
+.game .battle-review a { display: inline; }
+@media (min-width:901px) and (max-width:1080px) {
+ .masthead { gap: 10px; }
+ .nav { gap: 13px; }
+ .brand span { font-size: 12px; }
+ .random-top { padding-inline: 8px; }
+}
+@media (max-width: 380px) {
+ .phrases .search input { padding-left: 10px; }
+ .battle-score { gap: 8px; }
+ .game .game-clue h2 { font-size: 23px; }
 }

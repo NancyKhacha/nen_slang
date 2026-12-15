@@ -27,7 +27,8 @@ const termPath = c => '/term/' + c.slug;
 const text = value => esc(typeset(value));
 const rule = (light = false) => `<span class="speech-rule${light ? ' speech-rule-light' : ''}" aria-hidden="true"></span>`;
 const lineIcon = body => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-const icons = {
+export const icons = {
+ translate: lineIcon('<path d="M3 4h13v10H8l-5 4zM16 9h5v12l-4-3h-6v-4M7 9h.1m2.5 0h.1m2.5 0h.1"/>'),
  dice: lineIcon('<rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(-10 12 12)"/><path stroke-width="3" d="M7.5 9h.01M12 12h.01M16.5 15h.01"/>'),
  game: lineIcon('<path d="M9 6h6c4 0 5 2 6 8s-2 7-6 2H9c-4 5-7 4-6-2s2-8 6-8Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2-2h.1" />'),
  home: lineIcon('<path d="m3 10 9-7 9 7m-2-1v11H5V9m5 11v-6h4v6"/>'),
@@ -60,11 +61,11 @@ function siteNav(path) {
  const item = (url, label, icon) => `<a href="${pageHref(url)}"${section === url || (icon && url === '/catalog' && section === '/category/past') ? ` aria-current="${path === url ? 'page' : 'location'}"` : ''}>${icon || ''}<span>${text(label)}</span></a>`;
  return `<header class="header"><div class="wrap masthead">
  <a class="brand" href="${href('/')}" aria-label="НЭН. ${encyclopedia}. На главную">${logo()}<span>Энциклопедия<br>молодёжной культуры</span></a>
- <nav class="nav" aria-label="Основная навигация">${item('/catalog', 'Поиск')}${item('/collections', 'Подборки')}${item('/category/past', 'Для олдов')}${item('/play', 'Игра')}</nav>
+ <nav class="nav" aria-label="Основная навигация">${item('/catalog', 'Поиск')}${item('/collections', 'Подборки')}${item('/category/past', 'Для олдов')}${item('/translate', 'Переводчик')}${item('/play', 'Батл')}</nav>
  ${link('/random', `${icons.shuffle}<span>Случайное слово</span>`, 'button outline random-top')}
  ${link('/about', 'О проекте', 'about-mobile')}
  </div></header>
- <nav class="mobile-nav" aria-label="Основная навигация">${item('/', 'Главная', icons.home)}${item('/catalog', 'Поиск', icons.search)}${item('/random', 'Наугад', icons.dice)}${item('/collections', 'Подборки', icons.collections)}${item('/play', 'Игра', icons.game)}</nav>`;
+ <nav class="mobile-nav" aria-label="Основная навигация">${item('/', 'Главная', icons.home)}${item('/catalog', 'Поиск', icons.search)}${item('/random', 'Наугад', icons.dice)}${item('/translate', 'Переводчик', icons.translate)}${item('/play', 'Батл', icons.game)}</nav>`;
 }
 
 export function layout(title, content, {
