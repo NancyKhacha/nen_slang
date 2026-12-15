@@ -61,6 +61,10 @@ test('every published term has unique metadata and a downloadable 1200 by 630 PN
   const canonical=html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   assert.ok(title&&desc&&canonical&&imageURL,c.slug);
   const share=termShareCopy(c);
+  assert.ok(share.lead.length > 10 && share.lead.length <= 110,c.slug);
+  assert.notEqual(share.lead,c.teaser?.trim(),c.slug);
+  assert.notEqual(share.lead,c.definition.trim(),c.slug);
+  assert.doesNotMatch(share.lead,/\?|^(?:Как|Кого|Кто|Когда|Почему|Зачем|Где|Что)(?:\s|,)/u,c.slug);
   assert.ok(html.includes(`property="og:title" content="${esc(share.title)}"`),c.slug);
   assert.ok(html.includes(`property="og:description" content="${esc(share.description)}"`),c.slug);
   assert.ok(html.includes(`name="twitter:title" content="${esc(share.title)}"`),c.slug);
@@ -85,6 +89,8 @@ test('every published term has unique metadata and a downloadable 1200 by 630 PN
  const example=readFileSync(resolve(root,'dist/term/shipperit.html'),'utf8');
  assert.match(example, /property="og:title" content="Шипперить — что это значит на подростковом\?"/);
  assert.match(example, /property="og:description" content="Представлять двух героев или знакомых романтической парой\. Энциклопедия молодёжной культуры НЭН\./);
+ const randomExample=readFileSync(resolve(root,'dist/term/choppelganger.html'),'utf8');
+ assert.match(randomExample,/property="og:description" content="Обидное прозвище для человека, которого считают менее привлекательным двойником\./);
 });
 
 

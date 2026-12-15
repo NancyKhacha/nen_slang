@@ -1,3 +1,5 @@
+import {wordPreviewExplanations} from './word-previews.mjs';
+
 const particles = 'а|без|близ|в|во|вне|для|до|за|и|из|из-за|из-под|или|к|ко|либо|меж|на|над|не|ни|но|о|об|около|от|перед|по|под|при|про|с|со|у';
 const nonbreaking = new RegExp('(?<![\\p{L}\\p{N}\\p{M}-])(?:' + particles + ')[ \\t]+(?=[\\p{L}\\p{N}«„“])', 'giu');
 
@@ -84,7 +86,7 @@ export function termShareCopy(word) {
  const prompt = word.title !== label ? 'Что означает этот эмодзи?'
   : characters.has(word.slug) ? 'Кто это в мемах про брейнрот?'
   : sharePrompts[category] || 'Что это значит?';
- const lead = termLead(word);
+ const lead = wordPreviewExplanations[word.slug] || termLead(word);
  const title = word.title + ' — ' + prompt.charAt(0).toLocaleLowerCase('ru') + prompt.slice(1);
  return {label, prompt, lead, title, description:`${lead || title} ${parentGuide}`};
 }
