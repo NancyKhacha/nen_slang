@@ -78,7 +78,7 @@ try {
  page('/', home(data));
  listing('/catalog');
  page('/collections', collectionsPage(data));
- page('/play', playPage(), false);
+ page('/play', playPage(data, app), false);
  page('/about', about());
  page('/translate', translatePage(data, app), false);
  page('/privacy', privacyPage(), false);

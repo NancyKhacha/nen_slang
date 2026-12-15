@@ -246,3 +246,21 @@ test('all topic phrases resolve with the published data, including chat abbrevia
   assert.ok(item.card.examples.length);
  }
 });
+
+test('play works with its own snapshot and skips missing cards before sampling',()=>{
+ const html=readFileSync(resolve(root,'dist/play.html'),'utf8');
+ assert.doesNotMatch(html,/<script[^>]+src=/);
+ const snapshot=JSON.parse(html.match(/id="game-data">([\s\S]+?)<\/script>/)[1]);
+ for(const pool of [snapshot,{...snapshot,concepts:snapshot.concepts.filter(c=>c.slug!=='crush')}]) {
+  for(let n=0;n<20;n++){
+   const rounds=battleRounds(pool);
+   assert.deepEqual(rounds.map(x=>x.length),[5,5]);
+   assert.ok(rounds.flat().every(q=>q.detail));
+   assert.equal(questions(pool).length,5);
+  }
+ }
+ for(const concepts of [[],snapshot.concepts.slice(0,1)]){
+  assert.ok(battleRounds({...snapshot,concepts}).every(r=>r.length<5));
+  assert.equal(questions({...snapshot,concepts}).length,0);
+ }
+});

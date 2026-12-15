@@ -1,4 +1,4 @@
-import {shuffle, startGame} from './game.mjs';
+import {shuffle, startGame, soloSlugs} from './game.mjs';
 import {coverImage, credit, esc, icons, pageHref} from './views.mjs';
 import {themeCollage, wordCollage} from './collages.mjs';
 import {termShareCopy, typeset} from './editorial.mjs';
@@ -38,9 +38,20 @@ const retro = [
  [null,'Кинь на мыло','Отправь по электронной почте','Оставь на автоответчике','Перешли в общий чат','Мыло — шутливое название электронной почты, от английского e-mail.'],
  [null,'Зайди в аську','Открой ICQ','Включи автоответчик','Загляни на форум','Аська — разговорное название программы для переписки ICQ.']
 ];
+// Keep the game independent of the catalog request, including solo mode.
+export function gameSnapshot(data) {
+ const slugs = new Set([...soloSlugs, ...modern.map(r=>r[0]), ...retro.map(r=>r[0])]);
+ return {
+  concepts:data.concepts.filter(c=>!c.hidden && slugs.has(c.slug))
+   .map(({slug,title,categories,definition,teaser})=>({slug,title,categories,definition,teaser})),
+  curatedGenerationPairs:data.curatedGenerationPairs.filter(p=>soloSlugs.has(p.now))
+   .map(({now,then})=>({now,then}))
+ };
+}
+
 export function battleRounds(data) {
  const cards = new Map(data.concepts.filter(c=>!c.hidden).map(c=>[c.slug,c]));
- return [modern,retro].map(rows=>shuffle(rows).slice(0,5).map(([slug,prompt,answer,b,c,detail])=>{
+ return [modern,retro].map(rows=>shuffle(rows.filter(([slug])=>!slug || cards.has(slug))).slice(0,5).map(([slug,prompt,answer,b,c,detail])=>{
   const card=cards.get(slug);
   return {prompt,answer,options:shuffle([answer,b,c]),card,detail:detail||termShareCopy(card).lead};
  }));
@@ -62,13 +73,13 @@ export function startBattle(root,data){
    const heading=root.querySelector('h2')||title;
    heading.tabIndex=-1;
    heading.focus({preventScroll:true});
-   if (window.scrollY > 0) title.scrollIntoView({block:'start'});
+   if (window.scrollY > 0 || window.innerHeight <= 700) title.scrollIntoView({block:'start'});
   }
  }
  function lobby(focus) {
   title.textContent='Семейный батл';
   screen(`<div class="battle-lobby"><p>Два поколения, один телефон</p>${art()}
-   <p>Сначала родители угадывают пять слов подростков. Затем передают телефон детям. Их задача — узнать пять выражений из прошлого.</p>
+   <p>Родители угадывают сленг подростков, затем подростки — слова родителей. У каждого по пять вопросов.</p>
    <button class="button" data-start>Начать батл</button>
    <button class="plain" data-solo>Сыграть в одиночку</button></div>`,focus);
   root.querySelector('[data-start]').onclick=run;
@@ -81,6 +92,11 @@ export function startBattle(root,data){
  }
  function run(){
   const rounds=battleRounds(data);
+  if(rounds.some(round=>round.length!==5)){
+   screen('<p role="status">Не хватило слов для двух раундов. Обновите страницу, чтобы попробовать ещё раз.</p><button class="button" data-reload>Обновить</button>');
+   root.querySelector('[data-reload]').onclick=()=>location.reload();
+   return;
+  }
   const guesses=[[],[]];
   const scores=()=>guesses.map((list,r)=>list.filter((guess,i)=>guess===rounds[r][i].answer).length);
   function ask(r) {

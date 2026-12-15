@@ -10,6 +10,8 @@ const groups = [
  ['mid', 'izi', 'no-cap'], ['larpit', 'baitit', 'zalutat'],
  ['baza', 'oru', 'go'], ['npc', 'unc', 'bro'],
 ];
+export const soloSlugs = new Set(groups.flat());
+
 export function shuffle(items) {
  const copy = items.slice();
  for (let i = copy.length - 1; i > 0; i--) {
@@ -34,7 +36,10 @@ const wordLink = c => `<a href="${pageHref('/term/' + c.slug)}">${text(c.title)}
 
 export function startGame(root, data, replay = false) {
  const round = questions(data);
- if (round.length !== 5) throw Error('Недостаточно вопросов');
+ if (round.length !== 5) {
+  root.innerHTML='<p role="status">Не хватило слов для пяти вопросов. Обновите страницу или вернитесь к батлу.</p>';
+  return;
+ }
  const answers = [];
  function render(moveFocus) {
   const i = answers.length;

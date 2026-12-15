@@ -623,6 +623,13 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 .battle-lobby > p:first-child { font-weight: 600; color: #6539a9; }
 .battle-lobby > .button { margin: 20px auto 4px; display: flex; min-width: 210px; min-height: 50px; font-size: 16px; }
 .duel-art { display: flex; justify-content: center; align-items: center; margin: 28px auto; max-width: 380px; }
+@media (max-width: 900px) and (max-height: 700px) {
+ .game:has([data-start]) { padding-top: 16px; }
+ .game:has([data-start]) > .text-link { margin-top: 68px; }
+ .battle-lobby .duel-art { max-width: 238px; margin-block: 16px; }
+ .battle-lobby > .button { margin-top: 12px; }
+ .battle-lobby > p { font-size: 15px; line-height: 1.4; }
+}
 .duel-art img { width: 45%; border-radius: var(--r); transform: rotate(-6deg); }
 .duel-art img:last-child { transform: rotate(6deg); }
 .duel-art b { display: grid; place-items: center; border-radius: 50%; width: 18%; aspect-ratio: 1; background: var(--ink); color: white; z-index: 1; margin: 0 -7%; font: italic 800 24px var(--display); transform: rotate(-8deg); }

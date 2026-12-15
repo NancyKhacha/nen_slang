@@ -334,8 +334,10 @@ if (daySlot) {
 
 if (path === '/play') {
  const root = document.querySelector('[data-game]');
- Promise.all([loadCatalog(), import('./modules/battle.mjs')])
-  .then(([data, {startBattle}]) => startBattle(root, data))
+ import('./modules/battle.mjs').then(async ({startBattle})=>{
+  const snapshot=document.getElementById('game-data');
+  startBattle(root,snapshot ? JSON.parse(snapshot.textContent) : await loadCatalog());
+ })
   .catch(() => { root.textContent = 'Игра не загрузилась. Обновите страницу или откройте сравнения ниже.'; });
 }
 

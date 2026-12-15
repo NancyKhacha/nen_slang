@@ -1,4 +1,5 @@
 import {layout, pageHref, icons, coverImage} from './views.mjs';
+import {gameSnapshot} from './battle.mjs';
 import {dialogues, usage} from './dialogues.mjs';
 import {themeCollage} from './collages.mjs';
 
@@ -41,11 +42,13 @@ export function translatePage(data, inlineApp) {
 
 export function privacyPage(){return layout('Приватность',`<section class="wrap section prose"><h1>Ваши данные</h1><p>Для чтения энциклопедии регистрация не нужна. Каталог работает на статических данных. Поиск, перевод фраз и подсчёт очков в игре выполняются в вашем браузере.</p><p>Приложение не устанавливает cookie, не собирает голоса и не сохраняет поисковые запросы. Провайдер размещения может обрабатывать технические журналы запросов для доставки и защиты сайта.</p></section>`,{path:'/privacy',noindex:true});}
 
-export function playPage() {
+export function playPage(data, inlineApp) {
+ const snapshot=JSON.stringify(gameSnapshot(data)).replaceAll('<','\\u003c');
  return layout('Семейный батл — игра для родителей и подростков', `<section class="wrap section game">
   <h1>Семейный батл</h1>
+  <script type="application/json" id="game-data">${snapshot}</script>
   <div data-game><p role="status">Готовим вопросы…</p>
   <noscript>Для игры включите JavaScript.</noscript></div>
   <a class="text-link" href="${pageHref('/category/past')}">Все сравнения поколений →</a>
- </section>`, {path:'/play', noindex:true, description:'Два поколения, один телефон и десять вопросов. Родители угадывают сленг подростков, а подростки — выражения родителей.'});
+ </section>`, {path:'/play', inlineApp, noindex:true, description:'Два поколения, один телефон и десять вопросов. Родители угадывают сленг подростков, а подростки — выражения родителей.'});
 }
