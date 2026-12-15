@@ -1,3 +1,4 @@
+import {questions} from '../src/game.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
@@ -126,4 +127,34 @@ test('sections and collections have distinct search metadata and static paginati
  assert.ok(links(slang).every(slug => !links(second).includes(slug)));
  assert.match(read('sitemap.xml'), /\/category\/slang\/page\/2<\/loc>/);
  assert.equal(typeset('Мы и в школе, и на улице'), 'Мы и\u00a0в\u00a0школе, и\u00a0на\u00a0улице');
+});
+
+test('mobile navigation and five unique playable editorial questions', () => {
+ const html = readFileSync(resolve(root,'dist/play.html'),'utf8');
+ assert.match(html, /data-game/);
+ const nav = html.match(/<nav class="mobile-nav".*?<\/nav>/)[0];
+ assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), ['/', '/catalog', '/random', '/collections', '/play']);
+ assert.match(nav, /href="\/play" aria-current="page"/);
+ for (let i = 0; i < 50; i++) {
+  const round = questions(data);
+  assert.equal(round.length, 5);
+  assert.equal(new Set(round.flatMap(q=>q.options.map(c=>c.slug))).size, 15);
+  for (const {options, answer, clue} of round) {
+   assert.equal(options.length, 3);
+   assert.ok(options.includes(answer));
+   assert.ok(data.curatedGenerationPairs.some(p=>p.now===answer.slug && p.then.split(';')[0]===clue));
+   assert.ok(termShareCopy(answer).lead);
+  }
+ }
+});
+
+test('results give short explanations and omit duplicate illustrations', () => {
+ const html = catalog(data, new URL('https://example.test/catalog?q=лор')).split('id="catalog-results"')[1].split('</main>')[0];
+ const covers = [...html.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(covers.length);
+ assert.equal(new Set(covers).size, covers.length);
+ for (const c of search(data, {q:'лор'})) {
+  assert.ok(html.includes('id="word-' + c.slug + '"'));
+  assert.ok(html.includes(esc(typeset(termShareCopy(c).lead))));
+ }
 });

@@ -24,7 +24,7 @@ const indexing = process.env.INDEXING_ENABLED === 'true';
 const origin = process.env.PUBLIC_ORIGIN.replace(/\/$/, '');
 if (indexing && new URL(origin).hostname.endsWith('.vercel.app')) throw Error('Indexing requires the approved production PUBLIC_ORIGIN, not the demo.');
 const {home, catalog, catalogPageCount, detail, collectionsPage, about, layout, pageHref, termImage, termMetadata} = await import('../src/views.mjs');
-const {translatePage, privacyPage} = await import('../src/static-pages.mjs');
+const {translatePage, privacyPage, playPage} = await import('../src/static-pages.mjs');
 
 // Render the complete snapshot before switching the directory served by the live preview.
 const build = mkdtempSync(resolve(root, '.slang-build-'));
@@ -59,6 +59,7 @@ try {
  page('/', home(data));
  listing('/catalog');
  page('/collections', collectionsPage(data));
+ page('/play', playPage(), false);
  page('/about', about());
  page('/translate', translatePage(data), false);
  page('/privacy', privacyPage(), false);
@@ -91,7 +92,7 @@ try {
   cpSync(resolve(root, 'public', file), resolve(next, 'assets', file), {recursive:true});
  }
  mkdirSync(resolve(next, 'assets/modules'), {recursive:true});
- for (const file of ['views.mjs', 'collages.mjs', 'word-collages.mjs', 'editorial.mjs', 'word-previews.mjs', 'catalog-data.mjs', 'search.mjs', 'taxonomy.mjs', 'relevance.mjs', 'phrasebook.mjs', 'illustrations.mjs', 'share-icons.mjs']) {
+ for (const file of ['views.mjs', 'game.mjs', 'collages.mjs', 'word-collages.mjs', 'editorial.mjs', 'word-previews.mjs', 'catalog-data.mjs', 'search.mjs', 'taxonomy.mjs', 'relevance.mjs', 'phrasebook.mjs', 'illustrations.mjs', 'share-icons.mjs']) {
   cpSync(resolve(root, 'src', file), resolve(next, 'assets/modules', file));
  }
  for (const folder of ['collages', 'editorial', 'memes']) {

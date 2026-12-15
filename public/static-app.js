@@ -1,7 +1,7 @@
 import {base, catalogResults, dailyWord, esc, href, pageHref, plural, topicSuggestions} from './modules/views.mjs';
 import {allConcepts, search} from './modules/catalog-data.mjs';
 import {currentPool} from './modules/relevance.mjs';
-import {typeset} from './modules/editorial.mjs';
+import {typeset, termShareCopy} from './modules/editorial.mjs';
 
 const path = location.pathname.slice(base.length).replace(/\/$/, '') || '/';
 const readQuery = () => (new URL(location.href).searchParams.get('q') || '').trim().slice(0, 160);
@@ -74,7 +74,7 @@ function setupSuggestions(area) {
    const data = await loadCatalog();
    if (request !== revision || query !== input.value.trim() || document.activeElement !== input) return;
    const found = search(data, {q:query});
-   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${pageHref('/term/' + c.slug)}">${esc(typeset(c.title))}</a></li>`).join('')}</ul><a class="all-results" href="${pageHref('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) <span aria-hidden="true">→</span></a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
+   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${pageHref('/term/' + c.slug)}"><strong>${esc(typeset(c.title))}</strong><small>${esc(typeset(termShareCopy(c).lead))}</small></a></li>`).join('')}</ul><a class="all-results" href="${pageHref('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) <span aria-hidden="true">→</span></a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
    status.textContent = found.length ? `Найдено ${found.length} ${plural(found.length)}. Используйте стрелки для перехода к подсказкам.` : 'Ничего не нашли.';
    box.hidden = false;
   } catch {
@@ -155,6 +155,8 @@ function setupCatalog() {
     return;
    }
    results.innerHTML = catalogResults(data, url, collection, section);
+   if (initial) results.hidden = false;
+   if (initial && url.hash.startsWith('#word-')) document.getElementById(url.hash.slice(1))?.scrollIntoView();
    const sort = url.searchParams.get('sort') || 'current';
    for (const link of tools?.querySelectorAll('[data-sort-nav] a') || []) {
     const linkSort = new URL(link.href).searchParams.get('sort') || 'current';
@@ -168,6 +170,7 @@ function setupCatalog() {
   } finally {
    if (request === revision) {
     results.hidden = false;
+    results.inert = false;
     results.removeAttribute('aria-busy');
    }
   }
@@ -176,19 +179,28 @@ function setupCatalog() {
  const url = new URL(location.href);
  if (form) {
   function update(query) {
+   results.inert = true;
    const next = new URL(location.href);
    next.pathname = pageHref('/catalog');
+   next.hash = '';
    if (query) next.searchParams.set('q', query);
    else next.searchParams.delete('q');
    next.searchParams.delete('page');
    history.replaceState(null, '', next);
    render(next);
   }
+  form.elements.q.addEventListener('input', event => {
+   if (!event.isComposing) {
+    revision++;
+    results.inert = true;
+   }
+  });
   const input = handleInput(form, update);
   input.reset(q);
   form.addEventListener('submit', event => {
    event.preventDefault();
    const value = form.elements.q.value.trim();
+   form.elements.q.blur();
    input.reset(value);
    update(value);
   });
@@ -227,6 +239,17 @@ function setupSharing(section) {
  const fallback = section.querySelector('[data-share-fallback]');
  const address = fallback.querySelector('input');
  for (const button of section.querySelectorAll('[data-copy-share]')) button.hidden = false;
+
+ if (navigator.share) {
+  const native = menu.querySelector('[data-native-share]');
+  native.hidden = false;
+  native.onclick = async () => {
+   try { await navigator.share({title:document.querySelector('h1').textContent, url:address.value}); }
+   catch (error) {
+    if (error.name !== 'AbortError') feedback.textContent = 'Не удалось поделиться. Попробуйте скопировать ссылку.';
+   }
+  };
+ }
 
  section.addEventListener('click', async event => {
   const copy = event.target.closest('[data-copy-share]');
@@ -283,4 +306,45 @@ if (daySlot) {
   const today = new Date().toISOString().slice(0, 10);
   if (!document.hidden && day !== today) { day = today; refreshDay(); }
  });
+}
+
+if (path === '/play') {
+ const root = document.querySelector('[data-game]');
+ Promise.all([loadCatalog(), import('./modules/game.mjs')])
+  .then(([data, {startGame}]) => startGame(root, data))
+  .catch(() => { root.textContent = 'Игра не загрузилась. Обновите страницу или откройте сравнения ниже.'; });
+}
+
+const queryField = document.querySelector('#query');
+if (queryField) {
+ const bringIntoView = () => {
+  const keyboard = window.visualViewport && window.innerHeight - window.visualViewport.height > 100;
+  document.body.classList.toggle('keyboard-visible', keyboard && document.activeElement === queryField);
+  if (matchMedia('(max-width: 900px)').matches && document.activeElement === queryField) {
+   queryField.scrollIntoView({block:'start'});
+  }
+ };
+ queryField.addEventListener('focus', bringIntoView);
+ queryField.addEventListener('blur', () => document.body.classList.remove('keyboard-visible'));
+ window.visualViewport?.addEventListener('resize', bringIntoView);
+ if (path === '/catalog') {
+  document.querySelector('.mobile-nav a[aria-current]')?.addEventListener('click', event => {
+   event.preventDefault();
+   queryField.focus();
+   bringIntoView();
+  });
+ }
+}
+
+if (path.startsWith('/term/') && document.referrer) {
+ const from = new URL(document.referrer);
+ const route = from.pathname.slice(base.length);
+ if (from.origin === location.origin && from.pathname.startsWith(base + '/') && /^\/(catalog|category|collections)(\/|$)/.test(route)) {
+  const back = document.querySelector('.detail .breadcrumb a');
+  if (back) {
+   const label = route.startsWith('/collections') ? 'К подборке' : route.startsWith('/category') ? 'К разделу' : 'К результатам';
+   back.lastChild.textContent = ' ' + label;
+   back.href = from.pathname + from.search + '#word-' + path.split('/')[2];
+  }
+ }
 }
