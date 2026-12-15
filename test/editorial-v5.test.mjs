@@ -3,21 +3,66 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {dailyWord, esc} from '../src/views.mjs';
 import {search} from '../src/catalog-data.mjs';
+import {loadImage} from '@napi-rs/canvas';
+import {wordArt} from '../src/word-collages.mjs';
+import {wordPreviewExplanations} from '../src/word-previews.mjs';
 import {typeset} from '../src/editorial.mjs';
 import {phraseMatches} from '../src/phrasebook.mjs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const d=JSON.parse(read('data/catalog.json')),pub=JSON.parse(read('dist/assets/catalog.json'));
 const canonicalOrigin=new URL(read('dist/index.html').match(/<link rel="canonical" href="([^"]+)"/)[1]).origin;
-test('editorial v12 applied without loss of existing fields; all IDs and relations remain valid',()=>{
- const input=JSON.parse(read('NEN_catalog_editorial_v12.json'));for(const c of d.concepts){const n=input.concepts.find(n=>n.id===c.id&&n.slug===c.slug);assert.ok(n);for(const field of ['definition','teaser','examples'])assert.deepEqual(c[field],n[field]);}assert.deepEqual(d.generationPairs,JSON.parse(read('data/generation-pairs-v15.json')));
- assert.equal(d.concepts.length,235);assert.equal(d.phraseHints.length,135);assert.equal(d.generationPairs.length,235);assert.equal(d.taxonomy.collections.length,17);
- const ids=new Set(d.concepts.map(c=>c.id)),slugs=new Set(d.concepts.map(c=>c.slug));assert.equal(ids.size,235);assert.equal(slugs.size,235);
+test('editorial v12 applied without loss of existing fields; all IDs and relations remain valid',async()=>{
+ const input=JSON.parse(read('NEN_catalog_editorial_v12.json'));
+ assert.equal(input.concepts.length,235);
+ for(const n of input.concepts){
+  const c=d.concepts.find(c=>n.id===c.id&&n.slug===c.slug);
+  assert.ok(c,n.slug);
+  for(const field of ['definition','teaser','examples'])assert.deepEqual(c[field],n[field]);
+ }
+ const originalPairs=JSON.parse(read('data/generation-pairs-v15.json'));
+ for(const p of originalPairs)assert.deepEqual(d.generationPairs.find(x=>x.now===p.now),p);
+ assert.equal(d.phraseHints.length,135);assert.equal(d.taxonomy.collections.length,17);
+ const ids=new Set(d.concepts.map(c=>c.id)),slugs=new Set(d.concepts.map(c=>c.slug));
+ assert.equal(ids.size,d.concepts.length);assert.equal(slugs.size,d.concepts.length);
+ assert.deepEqual(new Set(d.generationPairs.map(p=>p.now)),slugs);
+ for(const c of d.concepts.filter(c=>!input.concepts.some(n=>n.id===c.id))){
+  const length=(s,min,max,field)=>{
+   assert.equal(typeof s,'string',c.slug+' '+field);
+   const count=Array.from(s.trim().normalize('NFC')).length;
+   assert.ok(count>=min && count<=max,c.slug+' '+field+' ('+count+')');
+  };
+  length(c.title,1,55,'title');
+  length(c.definition,60,350,'definition');
+  length(c.teaser,30,120,'teaser');
+  assert.ok(c.examples.length>=1 && c.examples.length<=2);
+  for(const example of c.examples)length(example,8,150,'example');
+  assert.equal(c.exampleKind,'illustrative');
+  assert.ok(c.searchPhrases.length>=3 && c.searchPhrases.length<=10);
+  length(wordPreviewExplanations[c.slug],35,110,'og:description');
+  length(wordArt[c.slug],15,125,'alt');
+  const bytes=fs.readFileSync(new URL('../public/images/collages/words/'+c.slug+'.webp',import.meta.url));
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  assert.ok(bytes.length<=120*1024,c.slug);
+  const image=await loadImage(bytes);
+  assert.deepEqual([image.width,image.height],[352,352],c.slug);
+  const norm=t=>t.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  assert.ok(!d.concepts.some(x=>x.id!==c.id && [x.title,...(x.aliases||[])].some(a=>norm(c.title)===norm(a))),c.slug+' duplicates an existing name');
+  assert.ok(!d.redirects.some(r=>r.slug===c.slug),c.slug);
+  const dateOK=s=>/^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s;
+  assert.ok(dateOK(c.addedAt) && c.evidence.every(e=>dateOK(e.checkedAt) && e.method?.trim() && e.locator?.trim()),c.slug);
+  const refs=c.evidence.map(e=>d.sources.find(s=>s.id===e.source));
+  assert.ok(refs.every(s=>s && c.sources.includes(s.id) && s.url.startsWith('https://')),c.slug);
+  assert.ok(new Set(refs.map(s=>new URL(s.url).hostname.replace(/^www\./,''))).size>=2,c.slug);
+  assert.ok(c.relevanceEvidence.some(e=>e.kind==='current-usage'&&refs.some(s=>s.url===e.url)&&dateOK(e.date)&&e.note?.trim()),c.slug);
+  assert.ok(c.examples?.length && c.searchPhrases?.length && c.definition && c.teaser,c.slug);
+  assert.ok(d.generationPairs.find(p=>p.now===c.slug).then.trim());
+ }
  for(const c of d.concepts){for(const id of c.related||[])assert.ok(slugs.has(id),c.slug+' related '+id);for(const id of c.topics)assert.ok(d.taxonomy.collections.some(t=>t.id===id));for(const id of c.sources)assert.ok(d.sources.some(s=>s.id===id));}
  for(const h of d.phraseHints)for(const id of h.slugs)assert.ok(slugs.has(id),id);
  for(const p of d.generationPairs){assert.ok(slugs.has(p.now));if(p.past)assert.ok(slugs.has(p.past));}
 });
 test('public export contains only explicitly permitted NEN sources',()=>{
- assert.equal(pub.concepts.length,235);
+ assert.equal(pub.concepts.length,d.concepts.length);
  for(const c of pub.concepts){assert.ok(!('evidence'in c));assert.ok(!('epochEvidence'in c));assert.ok(!('relevanceEvidence'in c));const original=d.concepts.find(x=>x.id===c.id);assert.equal(c.definition,original.definition);for(const id of c.sources)assert.ok(original.publicSourceIds.includes(id));const html=read('dist/term/'+c.slug+'.html');assert.ok(!html.includes('Примеры составлены'));if(!c.examples?.length)assert.ok(!html.includes('Как это звучит'));assert.ok(!html.includes('Важен контекст'));
  for(const href of [...html.matchAll(/href="(https?:[^\"]+)"/g)].map(m=>m[1]))assert.ok((new URL(href).origin===canonicalOrigin||['n-e-n.ru','www.n-e-n.ru','t.me','vk.com'].includes(new URL(href).hostname)),href);
  }

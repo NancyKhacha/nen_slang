@@ -1,0 +1,19 @@
+[Unit]
+Description=NEN daily slang discovery
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=nen-watch
+StateDirectoryMode=0750
+WorkingDirectory=/opt/nen-slang
+Environment=WATCH_DIR=/var/lib/nen-watch
+ExecStart=/usr/bin/python3 -B ops/nen/watch.py
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0027
+TimeoutStartSec=5min

@@ -6,14 +6,14 @@ import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {search,allConcepts,wordOfDay} from '../src/catalog-data.mjs';
-import {currentPool,isCurrent,publicSource} from '../src/relevance.mjs';
+import {usageSignal,currentPool,isCurrent,publicSource} from '../src/relevance.mjs';
 import {phraseMatches} from '../src/phrasebook.mjs';
 import {catalog, esc} from '../src/views.mjs';
 import {termShareCopy, typeset} from '../src/editorial.mjs';
 const root=resolve(import.meta.dirname,'..');
 const data=JSON.parse(readFileSync(resolve(root,'data/catalog.json'),'utf8'));
-test('all 235 cards, source links, categories and collections are published',()=>{
- assert.equal(data.concepts.length,235);assert.equal(allConcepts(data).length,235);
+test('all catalog cards, source links, categories and collections are published',()=>{
+ assert.ok(data.concepts.length>=235);assert.equal(allConcepts(data).length,data.concepts.length);
  for(const c of data.concepts){const html=readFileSync(resolve(root,'dist/term/'+c.slug+'.html'),'utf8');assert.ok(html.includes('<h1>'));for(const id of c.sources){const source=data.sources.find(s=>s.id===id);assert.ok(source);if(c.publicSourceIds.includes(id)&&publicSource(source))assert.ok(html.includes(source.url.replaceAll('&','&amp;')));}}
  for(const c of data.taxonomy.categories)assert.ok(existsSync(resolve(root,'dist/category/'+c.id+'.html')));
  for(const c of data.taxonomy.collections)assert.ok(existsSync(resolve(root,'dist/collections/'+c.id+'.html')));
@@ -22,7 +22,7 @@ test('search, aliases, category filters and pagination work with JSON',()=>{
  assert.equal(search(data,{q:'лор'})[0].slug,'lor');assert.equal(search(data,{q:'crush'})[0].slug,'crush');
  assert.ok(search(data,{category:'past'}).every(c=>c.categories.includes('past')));
  assert.equal(search(data,{q:'  КРАШ  ',category:'past'})[0].slug,'crush');assert.equal(search(data,{q:'krash'})[0].slug,'crush');assert.ok(search(data,{q:'лор'}).length>=4);assert.ok(search(data,{q:'kapus'}).some(c=>c.slug==='kapusta'));assert.ok(search(data,{q:'деньги'}).some(c=>c.slug==='kapusta'));
- assert.equal(data.curatedGenerationPairs.length,68);assert.equal(data.generationPairs.length,235);const past=catalog(data,new URL('https://example.test/category/past'),'','past');assert.ok(past.includes('pair-card'));assert.ok(!past.includes('<form'));
+ assert.equal(data.curatedGenerationPairs.length,68);assert.equal(data.generationPairs.length,data.concepts.length);const past=catalog(data,new URL('https://example.test/category/past'),'','past');assert.ok(past.includes('pair-card'));assert.ok(!past.includes('<form'));
  const cringe=catalog(data,new URL('https://example.test/category/cringe'),'','cringe');assert.ok(!cringe.includes('<select'));assert.ok(!cringe.includes('Применить'));
  const html=catalog(data,new URL('https://example.test/catalog?q=лор'));assert.ok(html.includes('/term/lor'));
  assert.ok(catalog(data,new URL('https://example.test/catalog?page=2')).includes('aria-current="page"'));
@@ -276,4 +276,19 @@ test('each definition has one private meter keyed by stable concept ID',()=>{
   ids.add(card.id);
   assert.deepEqual([...html.matchAll(/data-rating="([^"]+)"/g)].map(m=>m[1]),['normal','ironic','cringe']);
  }
+});
+
+test('usage signals require explicit evidence and keep archived terms separate',()=>{
+ const now=new Date('2026-12-15T12:00:00Z');
+ const signal=slug=>usageSignal(data.concepts.find(c=>c.slug===slug),now)?.label;
+ assert.equal(signal('gaz'),'В ходу');
+ assert.equal(signal('tyan'),'Встречается реже');
+ assert.equal(signal('dialup'),'Из прошлого');
+ for(const currentUsageDates of [[],['2026-12-16'],['2024-01-02'],['bad']]){
+  assert.equal(usageSignal({categories:['slang'],currentUsageDates,addedAt:'2026-12-15'},now),null);
+ }
+ const pub=JSON.parse(readFileSync(resolve(root,'dist/assets/catalog.json'),'utf8'));
+ assert.equal(search(pub,{q:'газ'})[0]?.slug,'gaz');
+ assert.equal(phraseMatches(pub,'газ').items[0]?.card.slug,'gaz');
+ for(const c of pub.concepts)assert.deepEqual(usageSignal(c,now),usageSignal(data.concepts.find(x=>x.id===c.id),now));
 });

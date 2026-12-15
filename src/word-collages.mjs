@@ -1,5 +1,6 @@
 // Each entry owns one cover across the catalog, term page and social preview.
 export const wordArt = {
+ 'gaz': 'Нога в кроссовке на старте на фоне розового круга',
  'agritsya': 'Сердитый кот в игровых наушниках',
  'altushka': 'Девушка с пирсингом в полосатых митенках',
  'anemoia': 'Девушка смотрит через винтажную кинокамеру',

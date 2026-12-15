@@ -40,5 +40,13 @@ test('GitHub Pages word URLs, share images and sitemap resolve on the published 
  assert.ok(html.includes(`https://t.me/share/url?url=${encodeURIComponent(shared.href)}"`));
  assert.ok(existsSync(new URL('assets/og/shipperit.png', dist)));
  assert.ok(read('sitemap.xml').includes(`<loc>${cardUrl}</loc>`));
- assert.match(html, /name="robots" content="noindex,follow"/);
+ const robots=process.env.INDEXING_ENABLED==='true'?'index,follow':'noindex,follow';
+ assert.ok(html.includes('name="robots" content="'+robots+'"'));
+ const cards=JSON.parse(read('assets/catalog.json')).concepts;
+ for (const {slug} of cards) {
+  const page=read('term/'+slug+'/index.html');
+  assert.ok(page.includes('rel="canonical" href="'+new URL('term/'+slug+'/', published).href+'"'),slug);
+  assert.ok(page.includes('property="og:image" content="'+new URL('assets/og/'+slug+'.png',published).href+'?v='),slug);
+  assert.ok(existsSync(new URL('assets/og/'+slug+'.png',dist)),slug);
+ }
 });

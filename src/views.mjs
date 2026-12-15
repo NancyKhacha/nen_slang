@@ -2,7 +2,7 @@ import {meterView} from './cringe-meter.mjs';
 import {hasMemeExample, memeExample, previewSize, projectCollage, themeCollage, wordCollage} from './collages.mjs';
 import {categoriesCopy, collectionMetadata, encyclopedia, project, termSearchCopy, termShareCopy, typeset} from './editorial.mjs';
 import {telegram, vk} from './share-icons.mjs';
-import {isHistorical, isCurrent, currentPool, freshConcepts, sortCatalog, publicSource} from './relevance.mjs';
+import {usageSignal, isHistorical, isCurrent, currentPool, freshConcepts, sortCatalog, publicSource} from './relevance.mjs';
 import {categories, collections} from './taxonomy.mjs';
 import {allConcepts, search, wordOfDay} from './catalog-data.mjs';
 import {nameScore, normalize, keyboardLayout, isLiteralName, lookupQuery} from './search.mjs';
@@ -446,6 +446,15 @@ function comparison(db, c) {
  ${sectionLink('/category/past', 'Ещё сравнения')}</section>`;
 }
 
+function usageIndicator(c){
+ const signal=usageSignal(c);
+ if(!signal)return '';
+ return `<details class="usage-signal" data-nosnippet${signal.expires ? ` data-usage-until="${signal.expires}"` : ''}>
+  <summary><span data-level="${signal.level}" aria-hidden="true"><i></i><i></i><i></i></span>${esc(signal.label)}</summary>
+  <p>${text(signal.note)}</p>
+ </details>`;
+}
+
 export function detail(db, c, imageVersion = '') {
  applyTaxonomy(db);
  const words = new Map(allConcepts(db).map(word => [word.slug, word]));
@@ -464,7 +473,8 @@ export function detail(db, c, imageVersion = '') {
  <div class="detail-column">
  <div class="breadcrumb">${link('/catalog', `${icons.back} К поиску`)}</div>
  <header class="detail-heading" data-long="${c.title.split(/\s/).some(w => w.length > 12)}">
-  ${sectionName(c) ? link('/category/' + c.categories[0], text(sectionName(c)), 'tag') : ''}
+  <div class="detail-context">${sectionName(c) ? link('/category/' + c.categories[0], text(sectionName(c)), 'tag') : ''}
+   ${usageIndicator(c)}</div>
   <h1>${text(c.title)}</h1>${aliases.length ? `<p class="aliases">${aliases.map(text).join(' · ')}</p>` : ''}
   <p class="definition" data-nosnippet>${text(c.definition)}</p>
   ${meterView(esc(c.id))}

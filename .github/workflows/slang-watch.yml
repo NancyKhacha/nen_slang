@@ -1,0 +1,43 @@
+name: НЭН · Ежедневный поиск сленга
+on:
+  schedule:
+    - cron: '0 6 * * *'  # 09:00 Europe/Moscow
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nen-slang-watch
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    if: vars.NEN_WATCH_HOST != 'server'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s ops/nen
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          path: var/watch/state.json
+          key: nen-watch-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nen-watch-v1-
+      - id: collect
+        run: python3 ops/nen/watch.py
+      - id: report
+        uses: actions/upload-artifact@v7.0.2
+        if: always() && steps.collect.outcome != 'skipped'
+        with:
+          path: var/watch/
+          name: nen-slang-report
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/cache/save@v6.1.0
+        if: always() && steps.report.outcome == 'success' && hashFiles('var/watch/state.json') != '' && steps.collect.outcome != 'skipped' && !cancelled()
+        with:
+          path: var/watch/state.json
+          key: nen-watch-v1-${{ github.run_id }}-${{ github.run_attempt }}

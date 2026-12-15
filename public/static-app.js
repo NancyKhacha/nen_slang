@@ -370,6 +370,10 @@ if (queryField) {
  }
 }
 
+// A cached static page can outlive the evidence window between publications.
+const usage=document.querySelector('[data-usage-until]');
+if(usage && Date.now()>Number(usage.dataset.usageUntil))usage.hidden=true;
+
 const meter=document.querySelector('[data-meter]');
 if(meter)setupMeter(meter);
 

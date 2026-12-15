@@ -2227,6 +2227,12 @@
           "eventYear": 2026,
           "url": "https://gramota.ru/journal/novosti-i-sobytiya/gramota-predstavila-spisok-finalistov-aktsii-slovo-goda-2026",
           "note": "Финалист2026"
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-08",
+          "url": "https://www.mlg.ru/ratings/research/15251/",
+          "note": "В исследовании «Медиалогии» о словах 2026 года. Период наблюдения с 1 января по 6 декабря, без разбивки по возрастам."
         }
       ],
       "examples": [
@@ -3200,6 +3206,12 @@
           "eventYear": 2026,
           "url": "https://gramota.ru/journal/novosti-i-sobytiya/gramota-predstavila-spisok-finalistov-aktsii-slovo-goda-2026",
           "note": "Финалист2026"
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-08",
+          "url": "https://www.mlg.ru/ratings/research/15251/",
+          "note": "В исследовании «Медиалогии» о словах 2026 года. Период наблюдения с 1 января по 6 декабря, без разбивки по возрастам."
         }
       ],
       "addedAt": "2026-12-13",
@@ -3573,7 +3585,15 @@
       ],
       "publicSourceIds": [],
       "exampleKind": "illustrative",
-      "teaser": "Как сказать, что контрольная далась без особых усилий."
+      "teaser": "Как сказать, что контрольная далась без особых усилий.",
+      "relevanceEvidence": [
+        {
+          "kind": "current-usage",
+          "date": "2026-10-16",
+          "url": "https://sbersova.ru/sections/lifestyle/molodezhnyy-sleng-2026",
+          "note": "Разбор сленга с примерами употребления."
+        }
+      ]
     },
     {
       "id": "nen-iishka",
@@ -3626,6 +3646,12 @@
           "eventYear": 2026,
           "url": "https://gramota.ru/journal/novosti-i-sobytiya/gramota-predstavila-spisok-finalistov-aktsii-slovo-goda-2026",
           "note": "Финалист2026; второе место в итогах9 декабря"
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-08",
+          "url": "https://www.mlg.ru/ratings/research/15251/",
+          "note": "В исследовании «Медиалогии» о словах 2026 года. Период наблюдения с 1 января по 6 декабря, без разбивки по возрастам."
         }
       ],
       "addedAt": "2026-12-13",
@@ -5467,6 +5493,12 @@
           "eventYear": 2026,
           "url": "https://www.cambridgeenglish.org/news/view/human-is-the-cambridge-dictionary-word-of-the-year-2026/",
           "note": "Новое словарное включение2026, НЕ победитель"
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-08",
+          "url": "https://www.mlg.ru/ratings/research/15251/",
+          "note": "В исследовании «Медиалогии» о словах 2026 года. Период наблюдения с 1 января по 6 декабря, без разбивки по возрастам."
         }
       ],
       "evidence": [
@@ -6156,6 +6188,12 @@
           "eventYear": 2024,
           "url": "https://americandialect.org/woty/all-of-the-words-of-the-year-1990-to-present/",
           "note": "Результаты ADS2024; победитель либо номинант специальной категории, см. реестр"
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-10-16",
+          "url": "https://sbersova.ru/sections/lifestyle/molodezhnyy-sleng-2026",
+          "note": "Разбор сленга с примерами употребления."
         }
       ],
       "examples": [
@@ -6348,6 +6386,12 @@
           "eventYear": 2026,
           "url": "https://gramota.ru/journal/novosti-i-sobytiya/nishevyy-slovo-2026-goda-po-versii-gramoty",
           "note": "Победитель2026"
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-08",
+          "url": "https://www.mlg.ru/ratings/research/15251/",
+          "note": "В исследовании «Медиалогии» о словах 2026 года. Период наблюдения с 1 января по 6 декабря, без разбивки по возрастам."
         }
       ],
       "examples": [
@@ -6677,6 +6721,12 @@
           "date": "2026-06-02",
           "url": "https://n-e-n.ru/six-seven-ank-okak-obnovlaem-roditelskiy-slovar-podrostkovogo-slenga/",
           "note": "Понятие разобрано в современной тематической публикации НЭН; не утверждение о частотности."
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-10-16",
+          "url": "https://sbersova.ru/sections/lifestyle/molodezhnyy-sleng-2026",
+          "note": "Разбор сленга с примерами употребления."
         }
       ],
       "examples": [
@@ -7494,6 +7544,12 @@
           "eventYear": 2026,
           "url": "https://gramota.ru/journal/novosti-i-sobytiya/gramota-predstavila-spisok-finalistov-aktsii-slovo-goda-2026",
           "note": "Прайм-эра, финалист2026; уже синоним prime"
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-10-16",
+          "url": "https://sbersova.ru/sections/lifestyle/molodezhnyy-sleng-2026",
+          "note": "Разбор сленга с примерами употребления."
         }
       ],
       "examples": [
@@ -8612,6 +8668,18 @@
           "eventYear": 2025,
           "url": "https://americandialect.org/woty/all-of-the-words-of-the-year-1990-to-present/",
           "note": "Результаты ADS2025; победитель либо номинант специальной категории, см. реестр"
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-14",
+          "url": "https://www.mlg.ru/ratings/research/15270/",
+          "note": "Мемы 2026 года в русскоязычных соцмедиа, с 1 января по 12 декабря. Исследование без разбивки по возрастам."
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-10-16",
+          "url": "https://sbersova.ru/sections/lifestyle/molodezhnyy-sleng-2026",
+          "note": "Разбор сленга с примерами употребления."
         }
       ],
       "publicSourceIds": [
@@ -9532,6 +9600,12 @@
           "eventYear": 2026,
           "url": "https://gramota.ru/journal/novosti-i-sobytiya/gramota-predstavila-spisok-finalistov-aktsii-slovo-goda-2026",
           "note": "Финалист2026"
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-08",
+          "url": "https://www.mlg.ru/ratings/research/15251/",
+          "note": "В исследовании «Медиалогии» о словах 2026 года. Период наблюдения с 1 января по 6 декабря, без разбивки по возрастам."
         }
       ],
       "addedAt": "2026-12-13",
@@ -10390,6 +10464,12 @@
           "date": "2026-06-02",
           "url": "https://n-e-n.ru/six-seven-ank-okak-obnovlaem-roditelskiy-slovar-podrostkovogo-slenga/",
           "note": "Понятие разобрано в современной тематической публикации НЭН; не утверждение о частотности."
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-14",
+          "url": "https://www.mlg.ru/ratings/research/15270/",
+          "note": "Мемы 2026 года в русскоязычных соцмедиа, с 1 января по 12 декабря. Исследование без разбивки по возрастам."
         }
       ],
       "examples": [
@@ -10757,6 +10837,12 @@
           "date": "2026-06-02",
           "url": "https://n-e-n.ru/six-seven-ank-okak-obnovlaem-roditelskiy-slovar-podrostkovogo-slenga/",
           "note": "Понятие разобрано в современной тематической публикации НЭН; не утверждение о частотности."
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-14",
+          "url": "https://www.mlg.ru/ratings/research/15270/",
+          "note": "Мемы 2026 года в русскоязычных соцмедиа, с 1 января по 12 декабря. Исследование без разбивки по возрастам."
         }
       ],
       "publicSourceIds": [
@@ -11897,7 +11983,15 @@
       "publicSourceIds": [
         "nen-2016"
       ],
-      "teaser": "Почему пользователи соцсетей снова вспоминают моду и мемы десятилетней давности."
+      "teaser": "Почему пользователи соцсетей снова вспоминают моду и мемы десятилетней давности.",
+      "relevanceEvidence": [
+        {
+          "kind": "current-usage",
+          "date": "2026-12-14",
+          "url": "https://www.mlg.ru/ratings/research/15270/",
+          "note": "Мемы 2026 года в русскоязычных соцмедиа, с 1 января по 12 декабря. Исследование без разбивки по возрастам."
+        }
+      ]
     },
     {
       "id": "nen-swag",
@@ -12147,6 +12241,79 @@
       ],
       "publicSourceIds": [],
       "teaser": "Как образ Барби вдохновил моду на ярко-розовые наряды."
+    },
+    {
+      "id": "nen-gaz",
+      "slug": "gaz",
+      "title": "Газ",
+      "aliases": [
+        "газ!"
+      ],
+      "definition": "Так предлагают что-то сделать вместе или с энтузиазмом соглашаются. «Газ на каток?» значит «Пойдём на каток?». Если в ответ тоже написали «Газ!», пора доставать коньки.",
+      "categories": [
+        "slang"
+      ],
+      "topics": [
+        "school"
+      ],
+      "sources": [
+        "mlg-words-2026",
+        "tj-gaz"
+      ],
+      "generations": [],
+      "keywords": [
+        "погнали давай го вперёд согласие приглашение"
+      ],
+      "related": [
+        "go",
+        "vibe"
+      ],
+      "evidence": [
+        {
+          "source": "mlg-words-2026",
+          "locator": "Строка 3, «Газ»",
+          "checkedAt": "2026-12-15",
+          "method": "Значение и употребление в русскоязычных соцмедиа."
+        },
+        {
+          "source": "tj-gaz",
+          "locator": "Что означает слово «газ» и как его использовать",
+          "checkedAt": "2026-12-15",
+          "method": "Проверены приглашение и согласие в ответ на предложение."
+        }
+      ],
+      "quizEligible": true,
+      "addedAt": "2026-12-15",
+      "examples": [
+        "— После уроков за пиццей? — Газ!"
+      ],
+      "exampleKind": "illustrative",
+      "searchPhrases": [
+        "погнали",
+        "газ гулять",
+        "давай пойдём",
+        "давай начнём",
+        "я за",
+        "газ на каток",
+        "газ в кино",
+        "газ знакомиться"
+      ],
+      "publicSourceIds": [],
+      "teaser": "Почему в ответ на предложение сходить в кино вам могут написать «Газ!»",
+      "relevanceEvidence": [
+        {
+          "kind": "current-usage",
+          "date": "2026-08-24",
+          "url": "https://t-j.ru/explain-this-slovo-gaz/",
+          "note": "Примеры в переписке и приглашение к действию."
+        },
+        {
+          "kind": "current-usage",
+          "date": "2026-12-08",
+          "url": "https://www.mlg.ru/ratings/research/15251/",
+          "note": "В исследовании «Медиалогии» о словах 2026 года. Период наблюдения с 1 января по 6 декабря, без разбивки по возрастам."
+        }
+      ]
     }
   ],
   "sources": [
@@ -12611,6 +12778,18 @@
       "url": "https://ru.wiktionary.org/wiki/Приложение:Русские_слова_года",
       "title": "Сводный архив русских слов года (вторичный источник)",
       "checked_at": "2026-12-14"
+    },
+    {
+      "id": "mlg-words-2026",
+      "title": "Слова 2026 года",
+      "url": "https://www.mlg.ru/ratings/research/15251/",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "id": "tj-gaz",
+      "title": "«Газ» как призыв к действию",
+      "url": "https://t-j.ru/explain-this-slovo-gaz/",
+      "checked_at": "2026-12-15"
     }
   ],
   "taxonomy": {
@@ -14054,6 +14233,11 @@
     {
       "now": "barbiecore",
       "then": "Стиль Барби; Розовый гламур; Кукольный образ",
+      "note": ""
+    },
+    {
+      "now": "gaz",
+      "then": "Погнали!;Я за!",
       "note": ""
     }
   ],
