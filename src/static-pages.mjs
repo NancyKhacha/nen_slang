@@ -1,14 +1,16 @@
 import {layout, pageHref, icons, coverImage} from './views.mjs';
+import {dialogues, usage} from './dialogues.mjs';
 import {themeCollage} from './collages.mjs';
 
 // The page can translate even when a separate catalog download fails.
 export function translatePage(data, inlineApp) {
  const {phraseHints,phraseNoMatch,curatedGenerationPairs}=data;
  const phrases={
-  phraseHints,phraseNoMatch,curatedGenerationPairs,
+  phraseHints,phraseNoMatch,curatedGenerationPairs,dialogues,
   taxonomy:{collections:data.taxonomy.collections.map(({id,title,searchPhrases})=>({id,title,searchPhrases}))},
   concepts:data.concepts.map(({slug,title,aliases,categories,searchPhrases,examples,warning,definition,teaser})=>
-   ({slug,title,aliases,categories,searchPhrases,examples,warning,definition,teaser}))
+   ({slug,title,aliases,categories,searchPhrases,warning,definition,teaser,
+    examples:examples?.length ? examples : usage[slug] ? [usage[slug]] : []}))
  };
  const snapshot=JSON.stringify(phrases).replaceAll('<','\\u003c');
  const examples = [
@@ -19,10 +21,10 @@ export function translatePage(data, inlineApp) {
  return layout('Разговорник — как сказать на подростковом сленге', `<section class="wrap section phrases">
   <p class="eyebrow">Переводчик на подростковый</p>
   <h1>Как это сказать?</h1>
-  <p>Напишите фразу своими словами. Подберём выражение и покажем, как оно звучит в разговоре.</p>
+  <p>Введите фразу или слово из чата. Покажем, что оно значит и как можно ответить.</p>
   <form class="search" id="phrasebook" role="search">
    <div class="search-field">
-    <input id="query" type="search" maxlength="160" enterkeyhint="search" placeholder="Введите фразу" aria-label="Слово или фраза">
+    <input id="query" type="search" maxlength="160" enterkeyhint="search" placeholder="Например, я скучаю" aria-label="Слово или фраза">
     <button class="clear-query" type="button" aria-label="Очистить" hidden>${icons.clear}</button>
     <button class="search-submit" type="submit" disabled aria-label="Подобрать выражение">${icons.search}</button>
    </div>
@@ -33,6 +35,7 @@ export function translatePage(data, inlineApp) {
   <div class="phrase-samples"><h2>Попробуйте фразу</h2>
    ${examples.map(([phrase, art]) => `<button type="button" disabled data-phrase="${phrase}">${coverImage(themeCollage(art))}<span>${phrase}</span>${icons.arrow}</button>`).join('')}
   </div>
+  <div class="phrase-topics"><h2>Фразы по темам</h2></div>
  </section>`, {path:'/translate', inlineApp, noindex:true, description:'Разговорник НЭН для родителей. Подберите фразу на молодёжном сленге и посмотрите, как её употребляют.'});
 }
 

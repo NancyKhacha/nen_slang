@@ -1,5 +1,5 @@
 import {phraseMatches} from './modules/phrasebook.mjs';
-import {coverImage, credit, esc, pageHref} from './modules/views.mjs';
+import {coverImage, credit, esc, pageHref, icons} from './modules/views.mjs';
 import {termShareCopy, typeset} from './modules/editorial.mjs';
 import {wordCollage,themeCollage} from './modules/collages.mjs';
 
@@ -70,14 +70,26 @@ export function setupPhrasebook(data){
  const form=document.querySelector('#phrasebook');
  const input=form.querySelector('input'), out=document.querySelector('#translation');
  const clear=form.querySelector('.clear-query'), samples=document.querySelector('.phrase-samples');
+ const topics=document.querySelector('.phrase-topics');
+ if(topics) {
+  const groups=new Map();
+  for(const {topic,queries} of data.dialogues||[]){
+   if(!groups.has(topic))groups.set(topic,[]);
+   groups.get(topic).push(queries[0]);
+  }
+  topics.insertAdjacentHTML('beforeend',[...groups].map(([label,phrases])=>`<details name="phrase-topic"><summary>${esc(label)}</summary>
+   ${phrases.map(q=>`<button type="button" data-phrase="${esc(q)}"><span>${esc(q)}</span>${icons.arrow}</button>`).join('')}</details>`).join(''));
+ }
  let timer;
  function show() {
   clearTimeout(timer);
   const query=input.value.trim();
   clear.hidden=!input.value;
   samples.hidden=!!query;
+  if(topics)topics.hidden=false;
   if(!query){out.replaceChildren(); return;}
   const {items,message,links,reply}=phraseMatches(data,query);
+  if(topics)topics.hidden=!!(reply||items.length);
   out.innerHTML=reply?result({reply,kind:'direct'},query):items.length?items.map(item=>result(item,query)).join(''):
    `<div class="phrase-empty"><p>${esc(message)}</p>
     ${links.map(link=>`<a href="${pageHref(link.url)}">${esc(link.title)}</a>`).join('')}</div>`;
@@ -91,14 +103,17 @@ export function setupPhrasebook(data){
   clearTimeout(timer);
   timer=setTimeout(show,170);
  });
- samples.addEventListener('click',event=>{
+ function selectExample(event){
   const button=event.target.closest('[data-phrase]');
   if(!button)return;
   input.value=button.dataset.phrase;
   show();
   form.scrollIntoView({block:'start'});
-  out.querySelector('a')?.focus({preventScroll:true});
- });
+  const heading=out.querySelector('h2');
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+ }
+ samples.addEventListener('click',selectExample);
+ topics?.addEventListener('click',selectExample);
  out.addEventListener('click',async event=>{
   if(event.target.closest('[data-again]'))return reset();
   const button=event.target.closest('[data-copy]');

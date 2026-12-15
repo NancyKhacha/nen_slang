@@ -651,3 +651,15 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
  .battle-score { gap: 8px; }
  .game .game-clue h2 { font-size: 23px; }
 }
+
+.phrase-topics h2 { font-size: 23px; margin: 28px 0 14px; }
+.phrase-topics details { border-top: 1px solid var(--divider); }
+.phrase-topics details:last-child { border-bottom: 1px solid var(--divider); }
+.phrase-topics summary, .phrase-topics button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 0; cursor: pointer; }
+.phrase-topics summary { font: 600 19px var(--display); list-style: none; }
+.phrase-topics summary::-webkit-details-marker { display:none; }
+.phrase-topics summary::after { content:'+'; color: var(--accent); font-size: 24px; }
+.phrase-topics details[open] summary::after { content:'−'; }
+.phrase-topics button { background: none; width:100%; text-align: left; border: 0; border-top: 1px solid var(--plate); }
+.phrase-topics button:hover, .phrase-topics button svg { color:var(--accent); }
+.phrase-answer h2[tabindex="-1"]:focus { outline:none; }

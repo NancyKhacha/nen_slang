@@ -32,8 +32,8 @@ const situations = {
 
 function cleanQuery(query) {
  return lookupQuery(normalize(String(query).slice(0,160)))
-  .replace(/^как (?:это )?(?:сказать|будет|назвать|говорят)(?: на (?:подростковом|молодежном)(?: сленге)?| по подростковому)? /,'')
-  .replace(/ (?:на (?:подростковом|молодежном) сленге|по подростковому)$/,'')
+  .replace(/^как (?:это )?(?:сказать|будет|назвать|говорят|написать|спросить)(?: подростку| на (?:подростковом|молодежном)(?: сленге)?| на сленге| по молодежному| по подростковому)? /,'')
+  .replace(/ (?:на (?:подростковом|молодежном) сленге|по подростковому|по молодежному)$/,'')
   .replace(/(^| )сторис(?= |$)/g,'$1истории').trim();
 }
 
@@ -55,9 +55,28 @@ export function topicLinks(data,query){
  const q=tokens(query);
  return data.taxonomy.collections.map(t=>({t,score:Math.max(hintScore(t.searchPhrases||[],query),...(t.searchPhrases||[]).map(p=>{const words=tokens(p);return words.some(w=>q.some(x=>x===w||(x.length>=4&&w.length>=4&&(x.includes(w)||w.includes(x)))))?30:0;}))})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,2).map(({t})=>({title:t.title,url:'/collections/'+t.id}));
 }
+// Index complete phrases rather than stems, so changing a pronoun or negation
+// cannot silently switch the direction or sentiment of a personal message.
+const indexes=new WeakMap();
+function dialogueFor(data,q){
+ if(!data.dialogues)return;
+ if(!indexes.has(data)){
+  const index=new Map();
+  for(const entry of data.dialogues){
+   for(const phrase of entry.queries)index.set(cleanQuery(phrase),entry);
+  }
+  indexes.set(data,index);
+ }
+ const index=indexes.get(data);
+ const plain=q.replace(/^(?:мам[а]?|пап[а]?|слушай|ребят|ну) /,'')
+  .replace(/ (?:пожалуйста|пж|плиз|мама?|папа?)$/,'');
+ return index.get(q) || index.get(plain) || index.get(plain.split(' ')
+  .filter(word=>!['очень','так','сильно','прям'].includes(word)).join(' '));
+}
+
 export function phraseMatches(data,query){
  const q=cleanQuery(query);if(!q)return {items:[],links:[],message:'Введите слово или короткую фразу.'};
- const reply=conversationalReply(q);
+ const reply=dialogueFor(data,q) || conversationalReply(q);
  if(reply)return {reply,items:[],links:[]};
  const fallback=()=>{const links=topicLinks(data,q);return {items:[],message:noMatch,links:links.length?links:[{title:'Поиск по энциклопедии',url:'/catalog'}]};};
  if((data.phraseNoMatch||[]).some(h=>h.queries.some(p=>normalize(p)===q)))return fallback();
@@ -77,7 +96,9 @@ export function phraseMatches(data,query){
  }
  // Union first: a hint may reference a card with no textual overlap in its definition.
  for(const c of data.concepts){const n=nameScore(c,q);if(n>=150)put(c,n>=190?n:110,'',n>=190?'direct':'close');
- const s=hintScore(c.searchPhrases||[],q);if(s&&!c.categories.includes('gestures'))put(c,Math.min(s,95),'Близкий вариант: проверьте, подходит ли описанная ситуация.');}
+ const s=hintScore(c.searchPhrases||[],q);
+ if(c.categories.includes('gestures')&&s===140)put(c,165,'','direct');
+ if(s&&!c.categories.includes('gestures'))put(c,Math.min(s,95),'Близкий вариант: проверьте, подходит ли описанная ситуация.');}
  for(const h of data.phraseHints||[]){const s=hintScore(h.queries,q);if(!s)continue;for(const slug of h.slugs){const c=cards.get(slug);
  // Literal emoji names are useful in search, but not a translation of a situation.
  if(c?.categories.includes('gestures')&&/^(тающее лицо|увядшая роза|красный флаг|щенячьи глаза)$/.test(q))continue;

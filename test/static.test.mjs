@@ -210,10 +210,39 @@ test('translator boots with its own code and public data and covers misunderstan
   assert.equal(result.reply.variants[0][0],'Я тебя не выкупаю.');
  }
  assert.equal(phraseMatches(snapshot,'не понял шутки').reply.title,'Не выкупаю прикола');
- assert.equal(phraseMatches(snapshot,'я тебя понимаю').reply,undefined);
+ assert.equal(phraseMatches(snapshot,'я тебя понимаю').reply.title,'Жиза');
  for(const q of ['прости','прости меня','что ты делаешь'])assert.equal(phraseMatches(snapshot,q).items.length,0);
  assert.equal(phraseMatches(snapshot,'бесит').items[0].card.slug,'agritsya');
  assert.equal(phraseMatches(snapshot,'очень просто').items[0].card.slug,'izi');
  assert.equal(phraseMatches(snapshot,'ты мне нравишься').items[0].card.slug,'crush');
  assert.equal(phraseMatches(snapshot,'ты мне не нравишься').items.length,0);
+});
+
+test('all topic phrases resolve with the published data, including chat abbreviations',()=>{
+ const html=readFileSync(resolve(root,'dist/translate.html'),'utf8');
+ const snapshot=JSON.parse(html.match(/id="phrase-data">([\s\S]+?)<\/script>/)[1]);
+ const lookup=q=>phraseMatches(snapshot,q).reply;
+ assert.ok(snapshot.dialogues.length>=75);
+ for(const entry of snapshot.dialogues){
+  assert.ok(entry.lead && entry.topic && entry.variants.length>=2,entry.title);
+  assert.ok(existsSync(resolve(root,'dist/assets/images/collages',entry.art+'.webp')),entry.art);
+  for(const [text,context] of entry.variants)assert.ok(text && context,entry.title);
+  for(const q of entry.queries)assert.equal(lookup(q),entry,q);
+ }
+ for(const [a,b] of [['я тебя понимаю','я тебя не понимаю'],['я скучаю','мне скучно'],['давай встречаться','давай встретимся'],['проверь личку','напиши в личку'],['уже иду','я дома']]){
+  assert.ok(lookup(a)&&lookup(b));
+  assert.notEqual(lookup(a),lookup(b));
+ }
+ for(const [query,target] of [['мам, я люблю тебя!','Лю тебя ❤️'],['как сказать по-молодёжному я скучаю','Скучаю по тебе'],['что значит чд','Чд?'],['что значит АФК?','Я АФК'],['прости меня','Сорян'],['ты мне не нравишься','Я не хочу встречаться']]){
+  assert.equal(lookup(query)?.title,target,query);
+ }
+ for(const q of ['не люблю тебя','я не скучаю','я не устал','я не горжусь тобой','я не хочу спать','я не хочу с тобой играть']){
+  assert.equal(lookup(q),undefined,q);
+  assert.deepEqual(phraseMatches(snapshot,q).items,[],q);
+ }
+ for(const [q,slug] of [['крик роналду','siuuu'],['шесть семь','six-seven'],['сердечко','emoji-heart'],['не верю','emoji-cap']]){
+  const item=phraseMatches(snapshot,q).items[0];
+  assert.equal(item?.card.slug,slug,q);
+  assert.ok(item.card.examples.length);
+ }
 });
