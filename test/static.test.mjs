@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {createHash} from 'node:crypto';
 import {search,allConcepts,wordOfDay} from '../src/catalog-data.mjs';
 import {currentPool,isCurrent,publicSource} from '../src/relevance.mjs';
 import {phraseMatches} from '../src/phrasebook.mjs';
@@ -18,7 +19,7 @@ test('search, aliases, category filters and pagination work with JSON',()=>{
  assert.equal(search(data,{q:'лор'})[0].slug,'lor');assert.equal(search(data,{q:'crush'})[0].slug,'crush');
  assert.ok(search(data,{category:'past'}).every(c=>c.categories.includes('past')));
  assert.equal(search(data,{q:'  КРАШ  ',category:'past'})[0].slug,'crush');assert.equal(search(data,{q:'krash'})[0].slug,'crush');assert.ok(search(data,{q:'лор'}).length>=4);assert.ok(search(data,{q:'kapus'}).some(c=>c.slug==='kapusta'));assert.ok(search(data,{q:'деньги'}).some(c=>c.slug==='kapusta'));
- assert.equal(data.generationPairs.length,67);const past=catalog(data,new URL('https://example.test/category/past'),'','past');assert.ok(past.includes('pair-card'));assert.ok(!past.includes('<form'));
+ assert.equal(data.curatedGenerationPairs.length,68);assert.equal(data.generationPairs.length,235);const past=catalog(data,new URL('https://example.test/category/past'),'','past');assert.ok(past.includes('pair-card'));assert.ok(!past.includes('<form'));
  const cringe=catalog(data,new URL('https://example.test/category/cringe'),'','cringe');assert.ok(!cringe.includes('<select'));assert.ok(!cringe.includes('Применить'));
  const html=catalog(data,new URL('https://example.test/catalog?q=лор'));assert.ok(html.includes('/term/lor'));
  assert.ok(catalog(data,new URL('https://example.test/catalog?page=2')).includes('aria-current="page"'));
@@ -34,4 +35,44 @@ test('published output contains no disabled routes or runtime database code',()=
  const files=readdirSync(resolve(root,'dist'),{recursive:true}).filter(p=>/\.(html|mjs|js)$/.test(p));
  for(const file of files){const text=readFileSync(resolve(root,'dist',file),'utf8');assert.doesNotMatch(text,/href="\/(?:quiz|battle|admin)(?:["/])|\/api\/|node:sqlite|data-vote|data-suggestion|interactive\.js/);}
  for(const path of ['admin.html','quiz.html','battle.html','assets/interactive.js'])assert.ok(!existsSync(resolve(root,'dist',path)));
+});
+
+
+test('word search handles misspellings, keyboard layout, full questions and useful empty states', () => {
+ for (const [q, slug] of [['crush','crush'], ['крша','crush'], ['rhby;','cringe'], ['что значит кринж','cringe'], ['💀','emoji-skull'], ['имхо','imho']]) {
+  assert.equal(search(data,{q})[0]?.slug,slug,q);
+ }
+ assert.deepEqual(search(data,{q:'???'}),[]);
+ assert.deepEqual(search(data,{q:'квантовый огурец'}),[]);
+ const empty=catalog(data,new URL('https://example.test/catalog?q='+encodeURIComponent('ссора с подругой')));
+ assert.ok(empty.includes('Ничего не нашли'));
+ assert.ok(empty.includes('Подборки по теме'));
+ assert.ok(empty.includes('/collections/relationships'));
+});
+
+test('every published term has unique metadata and a downloadable 1200 by 630 PNG', () => {
+ const titles=new Set(),descriptions=new Set(),images=new Set(),hashes=new Set();
+ for (const c of allConcepts(data)) {
+  const html=readFileSync(resolve(root,'dist/term/'+c.slug+'.html'),'utf8');
+  const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const desc=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  const imageURL=html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+  const canonical=html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  assert.ok(title&&desc&&canonical&&imageURL,c.slug);
+  assert.ok(html.includes(`property="og:title" content="${title}"`),c.slug);
+  assert.ok(html.includes(`property="og:description" content="${desc}"`),c.slug);
+  assert.ok(html.includes(`property="og:url" content="${canonical}"`),c.slug);
+  assert.ok(html.includes(`name="twitter:image" content="${imageURL}"`),c.slug);
+  const url=new URL(imageURL);
+  assert.equal(url.origin,new URL(canonical).origin,c.slug);
+  assert.equal(url.pathname,`/assets/og/${c.slug}.png`);
+  assert.ok(html.includes(`href="${url.pathname}" download="nen-${c.slug}.png"`));
+  const file=readFileSync(resolve(root,'dist',url.pathname.slice(1)));
+  assert.equal(file.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(file.readUInt32BE(16),1200);
+  assert.equal(file.readUInt32BE(20),630);
+  hashes.add(createHash('sha256').update(file).digest('hex'));
+  titles.add(title);descriptions.add(desc);images.add(imageURL);
+ }
+ for (const values of [titles,descriptions,images,hashes]) assert.equal(values.size,allConcepts(data).length);
 });
