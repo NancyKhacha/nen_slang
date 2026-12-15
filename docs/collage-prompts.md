@@ -59,3 +59,64 @@ Create a single NEN magazine editorial collage for the Russian youth-culture enc
 | Бомбардиро Крокодило | [Bombardiro Crocodillo.jpg](https://commons.wikimedia.org/wiki/File:Bombardiro_Crocodillo.jpg) | PD-algorithm |
 | Лирили Ларила | [Lirilì Larilà.webp](https://commons.wikimedia.org/wiki/File:Liril%C3%AC_Laril%C3%A0.webp) | PD-algorithm |
 | Сикс-севен | [67 Meme Performance](https://commons.wikimedia.org/wiki/File:67_Meme_Performance_(6-7,_6_7).gif) | Kpubkalanami, CC0 1.0, один кадр из демонстрации |
+
+## Коллажи для остальных карточек
+
+31 новый коллаж создан встроенным ImageGen по образцу редакционного коллажа НЭН `public/images/editorial/glossary-0.jpg`. Готовые WebP 540×540 лежат в `public/images/collages/`. Для каждого файла использован отдельный запрос с общим описанием техники и своим сюжетом. Сюжеты мемов в этой серии трактуются как иллюстрации по мотивам.
+
+### Эстетики, тренды и интернет-сленг
+
+```text
+Use case: stylized-concept.
+Asset type: one square, finished editorial photograph collage for НЭН magazine’s Russian youth-culture encyclopedia.
+Input image 1 is a reference for the paper and photo treatment, not a subject or edit target. Create an entirely new composition and do not copy the face or sunglasses.
+Subject and palette: {subject}.
+Medium: tactile magazine collage, real black-and-white photographic cutouts with bold printed newsprint halftone dots and uneven thick off-white cut-paper contours, one saturated matte cut-paper graphic and subtle grain on a flat paper background. Similar visual economy, photographic realism and printed texture to the supplied NEN reference. One dominant motif, playful but restrained. Center the important subjects within the middle 78% so it reads on a mobile card and retains its two objects if cropped square. Edge-to-edge design, no mockup, no text, captions, logos, watermark, stock layout, SVG or 3D-render look.
+```
+
+```text
+vaporwave.webp — an obsolete off-white CRT monitor next to a grayscale plaster Greek bust; printed purple and ultramarine paper with a single pink sunset disc
+goblincore.webp — a photographed wild mushroom next to a real snail shell and clump of moss; acid olive recycled paper and one muted mauve shape
+kidcore.webp — a scratched real toy rainbow arch and a small vintage wind-up tin robot; bright yellow paper and an electric pink cut-paper circle
+clean-girl.webp — cropped black-and-white portrait of a young adult with naturally styled slick low bun and small plain hoop, with a folded spare cotton shirt; pale blush paper and lilac cut-out
+cottagecore.webp — a wicker picnic basket with a checked cloth, a piece of homemade bread and small garden flowers; warm butter paper and a dusty rose cut-paper shape
+poetcore.webp — a worn open clothbound notebook beside a fountain pen and cropped tweed sleeve; lavender paper and a deep blue partial disc
+soft-grunge.webp — worn black leather jacket shoulder and an off-center real plaid flannel sleeve; muted plum, newsprint gray and dusty pink
+dark-academia.webp — weathered old campus stone arch with a real stack of worn classic books in the foreground; tobacco paper with a deep violet graphic shape
+fairycore.webp — a real butterfly with unfolded wings above photographed fern and a scrap of translucent sheer fabric; pale lavender paper and leaf-green cut-paper shape
+balletcore.webp — photographed pairs of flat ballet slippers with loosened satin ribbons on folded knitted leg warmers; faded rose paper and one lilac disc
+bikercore.webp — a worn black motorcycle jacket with a prominent zipper and one heavy boot on monochrome photo cutouts; deep violet paper and a flat muted red cut-paper disc
+barbiecore.webp — grayscale photographic cutouts of oversized heart-shaped sunglasses and a tiny shiny doll-style handbag; hot pink paper and a single purple cut-paper circle
+mewing.webp — a simple side-profile photographic cutout of an adult face with a prominent but realistic jaw outline; a small torn lilac cut-paper accent tracing the visual line underneath the jaw; pink newspaper paper
+romantasy.webp — two black-and-white paper photo cutouts, a rumpled open paperback and a weathered stone castle gate, with one small cut raspberry heart; warm pale lilac paper and one strong dark-plum shape
+ghosting.webp — a hand holding a modern unbranded phone, two simple cut-paper speech bubbles with no type, with the top bubble half lifted away; periwinkle paper and a raspberry circle
+roman-empire.webp — a recognizable grayscale photographic cutout of a Roman marble bust and a broken classical column capital, with one lavender paper loop for repeating a thought; warm yellow paper
+retro-internet.webp — a compact 2000s beige CRT with a small physical external modem and a tired curled telephone cable, real photographed textures; acid lilac paper and a flat muted raspberry shape
+ai-chat.webp — a real old toy tin robot beside a photographic cutout of an unbranded laptop and a single lilac blank paper speech bubble; icy pale blue background with a flat violet circle
+analog-bag.webp — an open canvas tote with a book, pencils, and a small ball of knitted yarn visible; warm yellow textured paper and a flat raspberry semicircle
+dumbphone.webp — an unbranded late-2000s flip phone opened to show a plain grayscale screen and raised physical keypad, photographed with hard flash and torn out of a newspaper; green paper and a raspberry cut-paper circle
+bed-rotting.webp — real rumpled bedding filling a cropped corner, a photographed hand on a pillow and a face-down plain phone; muted violet textured paper and a strong pink geometric accent
+unboxing.webp — two natural hands opening a small plain cardboard parcel with torn tissue paper; warm pale yellow stock and one flat purple cut-paper shape
+```
+
+### Мемы и частые выражения
+
+```text
+Use case: stylized-concept.
+Asset type: one square, finished photo collage for НЭН magazine’s Russian youth-culture encyclopedia.
+Input image 1 is style reference for print treatment only. Create the new subject, without using the reference person or glasses.
+Subject and palette: {subject}.
+Use tactile black-and-white magazine-photo halftone cut-outs, moderately thick irregular off-white paper edges and the colored paper shapes from the scene, with light xerox grain. One legible dominant motif, playful without clutter. Keep major features inside the central 78% for editorial crops. Edge-to-edge design, no written labels or text, no glow, logos, site mockup or watermark.
+```
+
+```text
+green-flag.webp — a real green fabric pennant being raised by a monochrome photographic hand; warm yellow paper with a single violet cut-paper disc
+siuuu.webp — a generic back-facing photographed football player at the apex of a celebration jump, legs spread, both arms sweeping down and out, a ball below; black-and-white photo cutout, warm purple and pale lemon paper, no number or logo
+brdysh.webp — one surreal, visibly handmade photo collage joining the side-on body of an actual fish and the head of a friendly shaggy dog, isolated and recognizable as a hybrid; yellow paper and one muted raspberry stamp-shaped graphic
+semga.webp — one surreal photo collage joining a small rabbit body and a photographic tiger head, clearly visible and playful; lilac paper and one yellow paper disc
+cheremsha.webp — one visibly handmade surreal collage of a rabbit with a large rabbit body and the photographic head and mane of a lion; pink paper and one sky-blue circle
+tung-sahur.webp — a surreal brown wood-grain log mascot with rounded friendly eyes, simple stick arms and legs, and a short wooden baton resting at its side; drawn only through photographed cutout wood textures, lilac paper and one magenta circle
+postironiya.webp — two cut-paper photographic halves of the same anonymous face side-by-side, one deadpan and one caught mid-smile, one crisp purple paper disc behind them, raspberry paper
+choppelganger.webp — overlapping black-and-white newsprint portraits cut from two prints of the same young adult in slightly different poses, both neutral and friendly; violet paper and a single pale pink half-circle
+aerogrilniy.webp — a real plain black countertop air fryer with an open basket beside one folded potholder, a small domestic still life; strong yellow textured paper and a raspberry paper strip
+```

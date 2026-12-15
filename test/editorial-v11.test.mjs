@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {card, esc, teaser} from '../src/views.mjs';
 import {typeset} from '../src/editorial.mjs';
 import {themeCollage, wordCollage} from '../src/collages.mjs';
+import {collageGroups} from '../src/word-collages.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, root));
@@ -49,21 +50,23 @@ test('featured collections occupy all three editorial columns in the intended or
  assert.ok(section.indexOf('class="section-end"') > section.lastIndexOf('class="tile-link"'));
 });
 
-test('a concept uses its own illustration and offers matching icon controls and sharing menu', () => {
+test('every concept has an existing collage and offers matching icon controls and sharing menu', () => {
+ const slugs = new Set(d.concepts.map(c => c.slug));
+ const mapped = Object.values(collageGroups).flat();
+ assert.equal(new Set(mapped).size, mapped.length);
+ assert.ok(mapped.every(slug => slugs.has(slug)));
+
  for (const c of d.concepts) {
   const html = read(`dist/term/${c.slug}.html`).toString();
   const art = wordCollage(c);
-  if (art) {
-   assert.ok(read(`dist/assets/${art.path}`).length > 1024, c.slug);
-   assert.ok(html.includes(art.path), c.slug);
-   if (art.credit) assert.ok(html.includes(esc(typeset(art.credit))), c.slug);
-   const figure = html.indexOf('<figure class="detail-art');
-   const example = html.indexOf('Как это звучит');
-   if (example >= 0) assert.ok(example < figure, c.slug);
-   assert.ok(figure < html.indexOf('А мы говорили…'), c.slug);
-  } else {
-   assert.ok(!html.includes('<figure class="detail-art'), c.slug);
-  }
+  assert.ok(art, c.slug);
+  assert.ok(read(`dist/assets/${art.path}`).length > 1024, c.slug);
+  const figure = html.match(/<figure class="detail-art[^\"]*">[\s\S]*?<\/figure>/);
+  assert.ok(figure?.[0].includes(art.path), c.slug);
+  if (art.credit) assert.ok(figure[0].includes(esc(typeset(art.credit))), c.slug);
+  const example = html.indexOf('Как это звучит');
+  if (example >= 0) assert.ok(example < figure.index, c.slug);
+  assert.ok(figure.index < html.indexOf('А мы говорили…'), c.slug);
   const share = html.match(/<section class="sharing"[\s\S]*?<\/section>/)?.[0];
   assert.ok(share, c.slug);
   assert.equal((share.match(/class="share-control"/g) || []).length, 5, c.slug);

@@ -122,15 +122,13 @@ export function shareCardRenderer(publicDir) {
  return {
   async word(word) {
    const art = wordCollage(word);
-   const [logo, divider, image] = await Promise.all([asset('logo.svg'), asset('dividers/divider.svg'), art && asset(art.path)]);
+   const [logo, divider, image] = await Promise.all([asset('logo.svg'), asset('dividers/divider.svg'), asset(art.path)]);
    const {canvas, ctx} = newCard(1200, 630);
-   if (art) {
-    drawCollage(ctx, image, {x:917, y:306, w:Math.min(479, 404 * art.width / art.height), h:404});
-    drawCredit(ctx, art.credit, 692, 557, 457);
-   }
+   drawCollage(ctx, image, {x:917, y:306, w:Math.min(479, 404 * art.width / art.height), h:404});
+   drawCredit(ctx, art.credit, 692, 557, 457);
    ctx.drawImage(logo, 64, 51, 108, 108 * logo.height / logo.width);
-   drawWord(ctx, word, art ? 600 : 1050);
-   const ruleWidth = art ? 561 : divider.width;
+   drawWord(ctx, word, 600);
+   const ruleWidth = 561;
    ctx.drawImage(divider, divider.width - ruleWidth, 0, ruleWidth, divider.height, 64, 490, ruleWidth, divider.height);
    ctx.textBaseline = 'alphabetic';
    font(ctx, 29);

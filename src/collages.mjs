@@ -1,4 +1,6 @@
 import {illustrations} from './illustrations.mjs';
+import {categories} from './taxonomy.mjs';
+import {collageGroups} from './word-collages.mjs';
 
 const wordCollages = new Set([
  'emoji-eyes', 'emoji-cry', 'emoji-moai', 'emoji-rose', 'emoji-cap',
@@ -6,10 +8,8 @@ const wordCollages = new Set([
  'emoji-surprise', 'emoji-clown', 'emoji-sparkles', 'emoji-upside', 'emoji-pleading', 'emoji-standing',
  'emoji-thumb', 'keyboard-smash', 'minus-vibe', 'crush', 'fomo', 'brainrot',
 ]);
-const editorialTerms = new Set([
- 'anxiety-bag', 'book-retreat', 'cleantok', 'friendflation', 'glubokiy-lor', 'investitsiya-v-lor', 'lor',
- 'nonna-maxxing', 'side-quest', 'sidequest-maxxing', 'young-forty',
-]);
+const coverBySlug = new Map(Object.entries(collageGroups).flatMap(([cover, slugs]) => slugs.map(slug => [slug, cover])));
+const relatedArticles = {trevozhnik:'anxiety-bag', zumer:'micro-retirement'};
 
 const meme = (file, width, height, alt, credit = 'Иллюстрация мема · Wikimedia Commons') =>
  ({path:'images/memes/' + file, width, height, alt, credit});
@@ -20,6 +20,8 @@ const namedMemes = {
  'lirili-larila': meme('lirili-larila.webp', 576, 576, 'Слон с туловищем кактуса в шлёпанцах'),
  'six-seven': meme('six-seven.webp', 360, 640, 'Демонстрация мема «6–7»: раскрытые ладони на разной высоте', 'Жест «6–7» · кадр из демонстрации Kpubkalanami, Wikimedia Commons, CC0'),
 };
+export const hasMemeExample = word => Object.hasOwn(namedMemes, word.slug);
+
 const motif = {
  'emoji-skull': {id:'emoji-skull', width:840, height:630},
  shipperit: {id:'shipperit', width:840, height:630, alt:'Две фотографии персонажей соединены бумажным сердцем'},
@@ -38,9 +40,14 @@ export function themeCollage(id) {
 
 export function wordCollage(word) {
  const slug = word.slug;
- if (namedMemes[slug]) return namedMemes[slug];
+ if (!slug) return;
+ if (hasMemeExample(word)) return namedMemes[slug];
  if (motif[slug]) return {...themeCollage(motif[slug].id), ...motif[slug]};
  if (wordCollages.has(slug)) return themeCollage(slug);
- const original = illustrations.editorial[slug];
- if (original && editorialTerms.has(slug)) return {...original, width:1460, height:1095};
+ const cover = coverBySlug.get(slug);
+ if (cover) return themeCollage(cover);
+ const original = illustrations.editorial[relatedArticles[slug] || slug];
+ if (original) return {...original, width:1460, height:1095};
+ const category = word.categories?.[0];
+ return themeCollage(categories.some(({id}) => id === category) ? category : 'slang');
 }

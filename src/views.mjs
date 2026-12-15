@@ -1,4 +1,4 @@
-import {projectCollage, themeCollage, wordCollage} from './collages.mjs';
+import {hasMemeExample, projectCollage, themeCollage, wordCollage} from './collages.mjs';
 import {categoriesCopy, collectionMetadata, encyclopedia, project, termSearchCopy, termShareCopy, typeset} from './editorial.mjs';
 import {telegram, vk} from './share-icons.mjs';
 import {isHistorical, isCurrent, currentPool, freshConcepts, sortCatalog, publicSource} from './relevance.mjs';
@@ -258,10 +258,8 @@ function resultPages(results, url, action, category, gallery) {
   return `<a ${i + 1 === page ? 'aria-current="page"' : ''} aria-label="Страница ${i + 1}" href="${esc(pageHref(target))}">${i + 1}</a>`;
  }).join('')}</nav>` : '';
  const visible = results.slice((page - 1) * pageSize, page * pageSize);
- const withArt = gallery ? visible.filter(wordCollage) : [];
- const plain = gallery ? visible.filter(c => !wordCollage(c)) : visible;
- return (withArt.length ? wordTiles(withArt, 'h2', category) : '')
-  + (plain.length ? grid(plain, 'h2', category) : '') + pagination;
+ const cards = gallery ? wordTiles(visible, 'h2', category) : grid(visible, 'h2', category);
+ return cards + pagination;
 }
 
 function catalogListing(db, url, collectionId, categoryId) {
@@ -273,7 +271,7 @@ function catalogListing(db, url, collectionId, categoryId) {
  const results = q ? found : sort !== 'current' ? sortCatalog(found, sort) : collectionId === 'start-here' ? startCards(db)
   : collectionId === 'words-of-year' ? [...found].sort(priority) : sortCatalog(found);
  const gallery = !q && (category === 'memes' || ['brainrot-world', 'viral-memes'].includes(collectionId));
- if (gallery) results.sort((a,b) => Number(!!wordCollage(b)) - Number(!!wordCollage(a)));
+ if (gallery) results.sort((a,b) => Number(hasMemeExample(b)) - Number(hasMemeExample(a)));
  return {results, category, gallery};
 }
 
@@ -431,7 +429,7 @@ export function detail(db, c, imageVersion = '') {
   <p class="definition" data-nosnippet>${text(c.definition)}</p>
  </header>
  ${c.examples?.length ? `<section class="example-section"><h2>Как это звучит</h2>${c.examples.map(x => `<blockquote class="example" data-nosnippet>${text(c.exampleKind === 'illustrative' ? x.replace(/^[«“"]|[»”"]$/g, '') : x)}</blockquote>`).join('')}</section>` : ''}
- ${cover ? `<figure class="detail-art${cover.height > cover.width ? ' detail-art-tall' : ''}">${image(cover.path, {width:cover.width, height:cover.height, alt:cover.alt || '', priority:true})}${credit(cover)}</figure>` : ''}
+ <figure class="detail-art${cover.height > cover.width ? ' detail-art-tall' : ''}">${image(cover.path, {width:cover.width, height:cover.height, alt:cover.alt || '', priority:true})}${credit(cover)}</figure>
  ${comparison(db, c)}
  ${c.history ? `<section class="word-history"><h2>Откуда взялось</h2><p data-nosnippet>${text(c.history)}</p></section>` : ''}
  ${sharing(c)}
