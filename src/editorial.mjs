@@ -7,6 +7,8 @@ export function typeset(text) {
 
 export const encyclopedia = 'Энциклопедия молодёжной культуры';
 export const project = 'Мам, ты не выкупаешь!';
+export const parentPurpose = 'Помогает родителям понимать подростков.';
+const parentGuide = `${encyclopedia} НЭН. ${parentPurpose}`;
 export const categoriesCopy = {
  slang: ['Подростковый сленг', 'Подростковый сленг и его значения', 'Что означают слова и выражения из речи подростков, переписки и соцсетей. Смотрим, в каких ситуациях их употребляют.'],
  people: ['Типажи и субкультуры', 'Молодёжные типажи и субкультуры', 'Кто такие скуфы, сигмы и пикми и почему у подростковых типажей появляются такие имена.'],
@@ -45,7 +47,7 @@ export function collectionMetadata(collection) {
 
 const ownTitles = {
  'side-quest': 'Побочный квест — что это значит в играх и в жизни',
- 'shipperit': 'Что значит «шипперить» в фандоме и переписке',
+ 'shipperit': 'Что значит «шипперить» в подростковом сленге',
  'minus-vibe': 'Что значит «минус вайб» в молодёжном сленге',
  'six-seven': 'Мем «6–7» — что значит «сикс-севен»',
  'italian-brainrot': 'Что такое итальянский брейнрот и кто его герои',
@@ -53,11 +55,44 @@ const ownTitles = {
 };
 const characters = new Set(['ballerina-cappuccina', 'bombardiro', 'lirili-larila', 'tralalero', 'tung-sahur']);
 const withoutGlyphs = /^(?:[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\ufe0e\ufe0f\u200d]+\s*)+/u;
+const writtenName = word => word.title.replace(withoutGlyphs, '') || word.title;
+const shortExplanations = {
+ shipperit: 'Представлять двух героев или знакомых романтической парой.',
+ 'emoji-skull': 'В переписке этим эмодзи часто передают «умираю со смеху».',
+ 'minus-vibe': 'Так говорят, когда что-то испортило настроение или атмосферу.',
+ 'side-quest': 'В играх это необязательное задание, а в жизни — маленькое приключение ради удовольствия.',
+};
+const sharePrompts = {
+ slang: 'Что это значит на подростковом?',
+ memes: 'Что значит этот мем?',
+ trends: 'Что это за тренд?',
+ aesthetics: 'Что это за эстетика?',
+ people: 'Кого так называют?',
+ gestures: 'Что означает этот жест?',
+ past: 'Что это значило раньше?',
+ cringe: 'Что значило это выражение?',
+};
+
+function termLead(word) {
+ const lead = (word.teaser || '').trim();
+ return shortExplanations[word.slug] || (lead === word.definition.trim() ? '' : lead);
+}
+
+export function termShareCopy(word) {
+ const label = writtenName(word);
+ const category = word.categories[0];
+ const prompt = word.title !== label ? 'Что означает этот эмодзи?'
+  : characters.has(word.slug) ? 'Кто это в мемах про брейнрот?'
+  : sharePrompts[category] || 'Что это значит?';
+ const lead = termLead(word);
+ const title = word.title + ' — ' + prompt.charAt(0).toLocaleLowerCase('ru') + prompt.slice(1);
+ return {label, prompt, lead, title, description:`${lead || title} ${parentGuide}`};
+}
 
 export function termSearchCopy(word) {
  const category = word.categories[0];
  const title = word.title;
- const label = title.replace(withoutGlyphs, '') || title;
+ const label = writtenName(word);
  let searchTitle = ownTitles[word.slug];
  let question = title === label ? 'Что значит «' + label + '»?' : 'Что означает эмодзи «' + label + '»?';
  if (!searchTitle) {
@@ -74,11 +109,9 @@ export function termSearchCopy(word) {
   else searchTitle = 'Что значит «' + label + '» в молодёжном сленге';
  }
  if (word.slug === 'six-seven') question = 'Что значит «6–7» и почему подростки говорят «сикс-севен»?';
- const lead = (word.teaser || '').trim();
+ const lead = termLead(word);
  return {
   title: searchTitle,
-  description: question + ' ' + (lead && lead !== word.definition.trim()
-   ? lead
-   : 'Как употребляют это выражение. Примеры из речи и переписки в энциклопедии НЭН.'),
+  description: question + ' ' + (lead || 'Как употребляют это выражение. Примеры из речи и переписки в энциклопедии НЭН.'),
  };
 }

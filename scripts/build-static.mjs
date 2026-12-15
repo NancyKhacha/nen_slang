@@ -1,6 +1,7 @@
 import {readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, mkdtempSync, renameSync, existsSync} from 'node:fs';
 import {resolve, dirname, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 import {shareCardRenderer} from './share-card.mjs';
 import {publicCatalog} from '../src/public-catalog.mjs';
 
@@ -65,25 +66,29 @@ try {
  for (const t of data.taxonomy.collections) listing('/collections/' + t.id, t.id);
 
  const shareCards = shareCardRenderer(resolve(root, 'public'));
+ const imageVersions = new Map();
  for (const c of data.concepts.filter(c => !c.hidden)) {
-  page('/term/' + c.slug, detail(data, c));
-  write(termImage(c).slice(1), await shareCards.word(c, data.taxonomy));
+  const png = await shareCards.word(c);
+  const version = createHash('sha256').update(png).digest('hex').slice(0, 12);
+  imageVersions.set(c.slug, version);
+  write(termImage(c).slice(1), png);
+  page('/term/' + c.slug, detail(data, c, version));
  }
  for (const r of data.redirects || []) {
   const target = data.concepts.find(c => c.slug === r.target && !c.hidden);
   if (!target || !/^[a-z0-9-]+$/.test(r.slug)) throw Error('Invalid redirect');
-  const meta = termMetadata(target);
+  const meta = termMetadata(target, imageVersions.get(target.slug));
   page('/term/' + r.slug, layout(meta.title,
    '<section class="wrap section"><h1>Карточка переехала</h1><a class="button" href="/term/' + r.target + '">Открыть карточку</a></section>',
    {...meta, noindex:true}), false);
  }
  write('404.html', layout('Страница не найдена',
-  '<section class="wrap section"><h1>Кажется, мы потеряли лор</h1><p>Такой страницы нет.</p><a class="button" href="/catalog">Вернуться к понятиям</a></section>', {noindex:true}));
+  '<section class="wrap section"><h1>Кажется, мы потеряли лор</h1><p>Такой страницы нет.</p><a class="button" href="/catalog">К поиску</a></section>', {noindex:true}));
  for (const file of ['fonts.css', 'slang.css', 'logo.svg', 'static-app.js', 'static-phrasebook.js', 'fonts', 'dividers']) {
   cpSync(resolve(root, 'public', file), resolve(next, 'assets', file), {recursive:true});
  }
  mkdirSync(resolve(next, 'assets/modules'), {recursive:true});
- for (const file of ['views.mjs', 'collages.mjs', 'editorial.mjs', 'catalog-data.mjs', 'search.mjs', 'taxonomy.mjs', 'relevance.mjs', 'phrasebook.mjs', 'illustrations.mjs']) {
+ for (const file of ['views.mjs', 'collages.mjs', 'editorial.mjs', 'catalog-data.mjs', 'search.mjs', 'taxonomy.mjs', 'relevance.mjs', 'phrasebook.mjs', 'illustrations.mjs', 'share-icons.mjs']) {
   cpSync(resolve(root, 'src', file), resolve(next, 'assets/modules', file));
  }
  for (const folder of ['collages', 'editorial', 'memes']) {

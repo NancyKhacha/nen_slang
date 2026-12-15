@@ -1,5 +1,6 @@
 import {projectCollage, themeCollage, wordCollage} from './collages.mjs';
-import {categoriesCopy, collectionMetadata, encyclopedia, project, termSearchCopy, typeset} from './editorial.mjs';
+import {categoriesCopy, collectionMetadata, encyclopedia, project, termSearchCopy, termShareCopy, typeset} from './editorial.mjs';
+import {telegram, vk} from './share-icons.mjs';
 import {isHistorical, isCurrent, currentPool, freshConcepts, sortCatalog, publicSource} from './relevance.mjs';
 import {categories, collections} from './taxonomy.mjs';
 import {allConcepts, search, wordOfDay} from './catalog-data.mjs';
@@ -14,6 +15,11 @@ const origin = () => (env.PUBLIC_ORIGIN || (typeof location !== 'undefined' ? lo
 const link = (path, text, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${esc(href(path))}">${text}</a>`;
 const shortCategory = {slang:'Сленг', people:'Типажи', trends:'Тренды', memes:'Мемы', aesthetics:'Эстетики', gestures:'Эмодзи и жесты', past:'В наше время…', cringe:'Уже кринж'};
 const browseOrder = ['slang', 'memes', 'trends', 'gestures', 'aesthetics', 'people', 'cringe', 'past'];
+const categoryHints = {
+ slang:'Значения слов и выражений', memes:'Шутки из соцсетей и их герои', trends:'Увлечения и новые привычки',
+ gestures:'Смайлики в чатах и жесты из видео', aesthetics:'Образы и стили из соцсетей', people:'Кого называют скуфами и пикми',
+ cringe:'Что недавно вышло из моды', past:'Как говорили раньше и как говорят сейчас',
+};
 const sectionName = c => shortCategory[c.categories[0]] || '';
 const termPath = c => '/term/' + c.slug;
 const text = value => esc(typeset(value));
@@ -28,6 +34,9 @@ const icons = {
  upRight: lineIcon('<path d="M6 18 18 6M8 6h10v10"/>'),
  back: lineIcon('<path d="M20 12H5m6-6-6 6 6 6"/>'),
  clear: lineIcon('<path d="m6 6 12 12M18 6 6 18"/>'),
+ download: lineIcon('<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>'),
+ link: lineIcon('<path d="M10 13.5a4 4 0 0 0 5.7 0l3.8-3.8a4 4 0 0 0-5.7-5.7l-2.1 2.1m.3 4.4a4 4 0 0 0-5.7 0l-3.8 3.8a4 4 0 0 0 5.7 5.7l2.1-2.1"/>'),
+ share: lineIcon('<path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>'),
 };
 
 export const teaser = c => c.teaser || '';
@@ -46,7 +55,7 @@ function siteNav(path) {
  const item = (url, label, icon) => `<a href="${href(url)}"${section === url || (icon && url === '/catalog' && section === '/category/past') ? ` aria-current="${path === url ? 'page' : 'location'}"` : ''}>${icon || ''}<span>${text(label)}</span></a>`;
  return `<header class="header"><div class="wrap masthead">
  <a class="brand" href="${href('/')}" aria-label="НЭН. ${encyclopedia}. На главную">${logo()}<span>Энциклопедия<br>молодёжной культуры</span></a>
- <nav class="nav" aria-label="Основная навигация">${item('/catalog', 'Все понятия')}${item('/collections', 'Подборки')}${item('/category/past', 'В наше время…')}</nav>
+ <nav class="nav" aria-label="Основная навигация">${item('/catalog', 'Поиск')}${item('/collections', 'Подборки')}${item('/category/past', 'В наше время…')}</nav>
  ${link('/random', `${icons.shuffle}<span>Случайное слово</span>`, 'button outline random-top')}
  ${link('/about', 'О проекте', 'about-mobile')}
  </div></header>
@@ -55,20 +64,21 @@ function siteNav(path) {
 
 export function layout(title, content, {
  description = `${title.replace(/[!?.…]$/, '')}. Слова, мемы и тренды в энциклопедии молодёжной культуры НЭН.`,
- path = '/', noindex = false, ogImage = projectImage, ogAlt = `${project} ${encyclopedia} НЭН`, type = 'website',
+ path = '/', noindex = false, ogImage = projectImage, ogAlt = `${project} ${encyclopedia} НЭН`,
+ ogTitle = `${title} · НЭН`, ogDescription = description, type = 'website',
 } = {}) {
  const canonical = origin() + href(path);
  const fullTitle = `${title} · НЭН`;
  const shareImage = origin() + href(ogImage);
  return `<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ru" prefix="og: https://ogp.me/ns#"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex || env.INDEXING_ENABLED !== 'true' ? 'noindex,follow' : 'index,follow'}">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:site_name" content="${esc(project)} · НЭН"><meta property="og:locale" content="ru_RU"><meta property="og:type" content="${type}">
-<meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}">
-<meta property="og:image" content="${esc(shareImage)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(ogAlt)}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(fullTitle)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${esc(shareImage)}"><meta name="twitter:image:alt" content="${esc(ogAlt)}">
+<meta property="og:title" content="${esc(ogTitle)}"><meta property="og:description" content="${esc(ogDescription)}"><meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="${esc(shareImage)}">${shareImage.startsWith('https:') ? `<meta property="og:image:secure_url" content="${esc(shareImage)}">` : ''}<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(ogAlt)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(ogTitle)}"><meta name="twitter:description" content="${esc(ogDescription)}"><meta name="twitter:image" content="${esc(shareImage)}"><meta name="twitter:image:alt" content="${esc(ogAlt)}">
 <link rel="icon" href="${href('/assets/logo.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${href('/assets/fonts.css')}">
 <link rel="stylesheet" href="${href('/assets/slang.css')}"><script type="module" src="${href('/assets/static-app.js')}"></script>
 </head><body><a class="skip" href="#main">К содержанию</a>
@@ -76,7 +86,7 @@ ${siteNav(path)}
 <main id="main">${content}</main>
 <footer class="footer"><div class="wrap footer-inner">
  <div><a class="footer-brand" href="${href('/')}" aria-label="НЭН, на главную энциклопедии">${logo(89)}</a><p>${project}</p></div>
- <nav aria-label="Энциклопедия">${link('/catalog', 'Все понятия')}${link('/collections', 'Подборки')}${link('/category/past', text('В наше время…'))}</nav>
+ <nav aria-label="Энциклопедия">${link('/catalog', text('Поиск по энциклопедии'))}${link('/collections', 'Подборки')}${link('/category/past', text('В наше время…'))}</nav>
  <nav aria-label="О проекте">${link('/about', 'О проекте')}${link('/privacy', 'Приватность')}<a href="https://n-e-n.ru/">Журнал НЭН ${icons.upRight}</a></nav>
 </div></footer></body></html>`;
 }
@@ -99,7 +109,13 @@ export function card(c, heading = 'h3', category = '') {
   <div class="word-text">${tag ? `<p class="tag">${text(tag)}</p>` : ''}<${heading}>${text(c.title)}</${heading}>${teaser(c) ? `<p class="card-teaser" data-nosnippet>${text(teaser(c))}</p>` : ''}</div></a></article>`;
 }
 const grid = (cards, heading = 'h3', category = '') => `<div class="word-grid">${cards.map(c => card(c, heading, category)).join('')}</div>`;
-const sectionNav = () => `<nav class="section-links" aria-label="Разделы энциклопедии">${browseOrder.map(id => link('/category/' + id, text(shortCategory[id]))).join('')}</nav>`;
+function sectionNav(described = false) {
+ const entries = browseOrder.map(id => {
+  const label = text(categoriesCopy[id][0]);
+  return link('/category/' + id, described ? `<span>${label}</span><small>${text(categoryHints[id])}</small>` : label);
+ });
+ return `<nav class="${described ? 'topic-index' : 'section-links'}" aria-label="Разделы энциклопедии">${entries.join('')}</nav>`;
+}
 
 function coverImage(cover) {
  return image(cover.path, {width:cover.width, height:cover.height, alt:cover.alt || ''});
@@ -173,21 +189,27 @@ export function home(db) {
  }
  const portrait = projectCollage;
  const quick = ['cringe', 'aura', 'skuf'].map(slug => current.find(c => c.slug === slug)).filter(Boolean);
- return layout(project + ' Сленг, мемы и тренды подростков', `
+ return layout('Подростковый сленг, мемы и тренды — «' + project + '»', `
  <section class="wrap home-intro"><div class="hero-copy">
   <h1>Мам, ты <span>не&nbsp;выкупаешь!</span></h1>
-  <p class="hero-lead">${text('Кринж, краш, лор и другие поводы поговорить. Разбираемся в словах, мемах и привычках подростков.')}</p>
+  <p class="hero-lead">${text('НЭН объясняет подростковый сленг, мемы и тренды, чтобы родителям было проще понимать своих детей.')}</p>
   ${searchForm('', true)}
   ${quick.length ? `<div class="search-examples"><span>Например</span>${quick.map(c => link(termPath(c), esc(c.title.toLocaleLowerCase('ru')))).join('')}</div>` : ''}
  </div><figure class="hero-art">
   ${image(portrait.path, {className:'hero-photo', alt:'Девушка в пиксельных очках', width:1460, height:1095, priority:true})}
   ${credit(portrait)}
  </figure></section>
- <div class="wrap home-topics">${sectionNav()}</div>
  <div class="wrap home-features"><section class="day"><h2 class="eyebrow">Слово дня</h2><div data-daily-word="${date.toISOString().slice(0, 10)}">${dailyWord(db, date)}</div></section>${homeComparison(db)}</div>
- ${fresh.length ? `<section class="wrap home-section">${rule()}<div class="section-head"><h2>Что новенького?</h2>${sectionLink('/catalog', 'Все понятия')}</div>${wordTiles(fresh, 'h3')}</section>` : ''}
- <section class="wrap home-section">${rule()}<div class="section-head"><h2>Подборки</h2>${sectionLink('/collections', 'Все подборки')}</div>${collectionTiles(db, ['start-here', 'relationships', 'words-of-year'])}</section>`,
- {description:'Энциклопедия НЭН объясняет подростковый сленг, мемы и тренды. Значения слов и эмодзи, примеры из переписки и сравнения с выражениями прошлых поколений.'});
+ <section class="wrap home-section home-topics">${rule()}
+  <h2 class="section-head">Разделы энциклопедии</h2>${sectionNav(true)}
+ </section>
+ ${fresh.length ? `<section class="wrap home-section">${rule()}<h2 class="section-head">Что новенького?</h2>${wordTiles(fresh, 'h3')}<p class="section-end">${sectionLink('/catalog#query', 'Поиск по энциклопедии')}</p></section>` : ''}
+ <section class="wrap home-section">${rule()}<h2 class="section-head">Подборки</h2>${collectionTiles(db, ['start-here', 'relationships', 'words-of-year'])}<p class="section-end">${sectionLink('/collections', 'Все подборки')}</p></section>`,
+ {
+  description:'Энциклопедия молодёжной культуры НЭН для родителей. Подростковый сленг с примерами, значения мемов и эмодзи, объяснения трендов.',
+  ogTitle:project + ' Энциклопедия молодёжной культуры НЭН',
+  ogDescription:'Что говорят подростки, над чем смеются и какие тренды обсуждают. НЭН объясняет, чтобы родителям было проще понимать своих детей.',
+ });
 }
 
 const queryFrom = url => (url.searchParams.get('q') || '').trim().slice(0, 160);
@@ -259,7 +281,7 @@ function pastPage(db) {
  const bySlug = new Map(allConcepts(db).map(c => [c.slug, c]));
  const [heading, title, description] = categoriesCopy.past;
  return layout(title, `<section class="wrap section catalog">
- <div class="breadcrumb">${link('/catalog', `${icons.back} Все понятия`)}</div>
+ <div class="breadcrumb">${link('/catalog', `${icons.back} К поиску`)}</div>
  <div class="listing-intro"><div><h1>${text(heading)}</h1><p class="intro">${text(description)}</p></div>${sectionCover('past')}</div>
  ${db.pastIntro ? `<p class="past-intro">${text(db.pastIntro)}</p>` : ''}
  <div class="pair-grid">${pairs.filter(p => bySlug.has(p.now)).map(p => {
@@ -291,14 +313,14 @@ export function catalog(db, url, collectionId = '', categoryId = '') {
  const category = !q && categories.find(c => c.id === id);
  const section = collection || category;
  const copy = category && categoriesCopy[category.id];
- const heading = copy?.[0] || section?.title || 'Все понятия';
+ const heading = copy?.[0] || section?.title || 'Поиск по энциклопедии';
  const metadata = collection ? collectionMetadata(collection) : {
   title:copy?.[1] || category?.title || 'Подростковый сленг, мемы и тренды',
   description:copy?.[2] || category?.description || 'Значения подростковых слов, интернет-мемов, эмодзи и жестов. Актуальные тренды, молодёжные типажи и примеры употребления из энциклопедии НЭН.',
  };
  const action = collection ? '/collections/' + collection.id : category ? '/category/' + category.id : '/catalog';
  const number = filtered(url) ? 1 : pageNumber(url);
- const parent = collection ? link('/collections', `${icons.back} Все подборки`) : category ? link('/catalog', `${icons.back} Все понятия`) : '';
+ const parent = collection ? link('/collections', `${icons.back} Все подборки`) : category ? link('/catalog', `${icons.back} К поиску`) : '';
  const filters = !section ? `<div class="catalog-controls">${searchForm(q)}<div data-browse-tools${q ? ' hidden' : ''}>${sectionNav()}${catalogSort(url)}</div></div>` : '';
  const introduction = `<h1>${text(heading)}</h1>${section ? `<p class="intro">${text(copy?.[2] || section.description)}</p>` : ''}`;
  return layout(metadata.title + (number > 1 ? ' · Страница ' + number : ''), `<section class="wrap section catalog">${parent ? `<div class="breadcrumb">${parent}</div>` : ''}
@@ -307,21 +329,50 @@ export function catalog(db, url, collectionId = '', categoryId = '') {
  {path:pagePath(action, number), noindex:filtered(url), description:metadata.description + (number > 1 ? ' Страница ' + number + '.' : '')});
 }
 
-export function termMetadata(c) {
+export function termMetadata(c, imageVersion = '') {
+ const share = termShareCopy(c);
  return {
   ...termSearchCopy(c),
-  path:termPath(c), ogImage:termImage(c), ogAlt:`${c.title} · ${project} · НЭН`, type:'article',
+  path:termPath(c), ogImage:termImage(c) + (imageVersion ? '?v=' + imageVersion : ''),
+  ogTitle:share.title, ogDescription:share.description,
+  ogAlt:`${share.label}. ${share.prompt} ${project} ${encyclopedia} НЭН.`, type:'article',
  };
 }
 
 function sharing(c) {
- const url = encodeURIComponent(origin() + href(termPath(c)));
- const title = encodeURIComponent(c.title + ' · ' + project);
- return `<section class="sharing" aria-labelledby="share-heading">
- <h2 id="share-heading">Поделиться словом</h2>
- <a href="https://t.me/share/url?url=${url}&amp;text=${title}" target="_blank" rel="noopener noreferrer">Telegram</a>
- <a href="https://vk.com/share.php?url=${url}&amp;title=${title}" target="_blank" rel="noopener noreferrer">ВКонтакте</a>
- <a href="${href(termImage(c))}" download="nen-${esc(c.slug)}.png" aria-label="Скачать карточку PNG">PNG</a></section>`;
+ const address = origin() + href(termPath(c));
+ const url = encodeURIComponent(address);
+ const share = termShareCopy(c);
+ const title = encodeURIComponent(share.title);
+ const message = [share.title, share.description, project].join('\n');
+ const telegramUrl = 'https://t.me/share/url?url=' + url + '&text=' + encodeURIComponent(message);
+ const vkUrl = 'https://vk.com/share.php?url=' + url + '&title=' + title;
+ const emailUrl = 'mailto:?subject=' + title + '&body=' + encodeURIComponent(message + '\n\n' + address);
+ const png = href(termImage(c));
+ const local = ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(address).hostname);
+ return `<section class="sharing" aria-labelledby="share-heading" data-sharing>
+ <div class="sharing-bar"><h2 id="share-heading">${text('Поделиться словом')}</h2>
+ <div class="share-actions">
+  <a class="share-control" href="${esc(telegramUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Поделиться в Telegram" title="Telegram">${telegram}</a>
+  <a class="share-control" href="${esc(vkUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Поделиться ВКонтакте" title="ВКонтакте">${vk}</a>
+  <a class="share-control" href="${png}" download="nen-${esc(c.slug)}.png" aria-label="Скачать карточку PNG" title="Скачать PNG">${icons.download}</a>
+  <button class="share-control" type="button" aria-label="Скопировать ссылку" title="Скопировать ссылку" data-copy-share hidden>${icons.link}</button>
+  <details class="share-more">
+   <summary class="share-control" aria-label="Другие способы поделиться" title="Другие способы поделиться">${icons.share}</summary>
+   <div class="share-menu">
+    <a href="${esc(telegramUrl)}" target="_blank" rel="noopener noreferrer">Telegram</a>
+    <a href="${esc(vkUrl)}" target="_blank" rel="noopener noreferrer">ВКонтакте</a>
+    <a href="${esc(emailUrl)}">По почте</a>
+    <button type="button" data-copy-share hidden>Скопировать ссылку</button>
+    <a href="${png}" target="_blank" rel="noopener noreferrer">Посмотреть обложку</a>
+    ${local ? `<p>${text('Для превью в мессенджерах нужен публичный адрес.')}</p>` : ''}
+   </div>
+  </details>
+ </div></div>
+ <p class="share-feedback" role="status" data-share-feedback></p>
+ <div class="share-fallback" data-share-fallback hidden><label for="share-address">Ссылка на карточку</label>
+  <input id="share-address" type="url" readonly value="${esc(address)}"></div>
+ </section>`;
 }
 
 function comparison(db, c) {
@@ -334,13 +385,13 @@ function comparison(db, c) {
  ${sectionLink('/category/past', 'Ещё сравнения')}</section>`;
 }
 
-export function detail(db, c) {
+export function detail(db, c, imageVersion = '') {
  applyTaxonomy(db);
  const words = new Map(allConcepts(db).map(word => [word.slug, word]));
  const related = (c.related || []).map(slug => words.get(slug)).filter(Boolean).slice(0, 2);
  const sources = [...new Map((c.publicSourceIds || []).map(id => db.sources.find(s => s.id === id)).filter(publicSource).map(s => [s.url, s])).values()];
  const topic = c.topics.map(id => collections.find(item => item.id === id)).find(Boolean);
- const meta = termMetadata(c);
+ const meta = termMetadata(c, imageVersion);
  const cover = wordCollage(c);
  const titleForms = [normalize(c.title), normalize(c.title.replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\ufe0e\ufe0f\u200d]+\s*/u, ''))];
  const aliases = [...new Set(c.aliases || [])].filter(alias => {
@@ -349,7 +400,7 @@ export function detail(db, c) {
  });
  return layout(meta.title, `<article class="wrap section detail">
  <div class="detail-column">
- <div class="breadcrumb">${link('/catalog', `${icons.back} Все понятия`)}</div>
+ <div class="breadcrumb">${link('/catalog', `${icons.back} К поиску`)}</div>
  <header class="detail-heading">
   ${sectionName(c) ? link('/category/' + c.categories[0], text(sectionName(c)), 'tag') : ''}
   <h1>${text(c.title)}</h1>${aliases.length ? `<p class="aliases">${aliases.map(text).join(' · ')}</p>` : ''}
@@ -372,14 +423,14 @@ export function detail(db, c) {
 export function collectionsPage(db) {
  applyTaxonomy(db);
  const first = ['start-here', 'words-of-year', 'relationships'];
- return layout('Подборки о подростковом сленге и культуре', `<section class="wrap section collections-page"><h1>Подборки</h1><p class="intro">${text('От первых слов до вселенной брейнрота. Выбирайте, в чём разобраться.')}</p>
+ return layout('Подборки о подростковом сленге и культуре', `<section class="wrap section collections-page"><h1>Подборки</h1><p class="intro">${text('Слова из подростковой переписки, мемы из соцсетей и тренды по темам.')}</p>
  ${collectionTiles(db, [...first, ...collections.map(t => t.id).filter(id => !first.includes(id))], 'h2')}</section>`, {
   path:'/collections', description:'Подборки НЭН о подростковом сленге, мемах, эмодзи, фандомах и трендах. От первых слов для родителей до персонажей итальянского брейнрота.',
  });
 }
 
 export function about() {
- return layout('О проекте «Мам, ты не выкупаешь!»', `<section class="wrap section prose"><h1>О проекте</h1><p class="intro">${text('«Мам, ты не выкупаешь!» — энциклопедия молодёжной культуры от НЭН.')}</p><p>${text('Разбираемся в словах, мемах и привычках, которые встречаются в разговорах, переписке и ленте.')}</p><p>${text('В карточках — объяснения и примеры. Если об этом писал НЭН, там же найдётся ссылка на статью.')}</p>${sectionLink('/catalog', 'Все понятия')}</section>`, {
+ return layout('О проекте «Мам, ты не выкупаешь!»', `<section class="wrap section prose"><h1>О проекте</h1><p class="intro">${text('«Мам, ты не выкупаешь!» — энциклопедия молодёжной культуры от НЭН.')}</p><p>${text('Объясняем, о чём говорят подростки и над чем смеются, чтобы родителям было проще понимать своих детей.')}</p><p>${text('В карточках — значения слов, примеры из переписки и ссылки на статьи НЭН.')}</p>${sectionLink('/catalog#query', 'Поиск по энциклопедии')}</section>`, {
   path:'/about', description:'«Мам, ты не выкупаешь!» — редакционная энциклопедия НЭН для тех, кому интересно, о чём говорят подростки и над чем они смеются.',
  });
 }

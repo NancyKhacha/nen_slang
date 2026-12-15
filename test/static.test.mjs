@@ -6,8 +6,8 @@ import {createHash} from 'node:crypto';
 import {search,allConcepts,wordOfDay} from '../src/catalog-data.mjs';
 import {currentPool,isCurrent,publicSource} from '../src/relevance.mjs';
 import {phraseMatches} from '../src/phrasebook.mjs';
-import {catalog} from '../src/views.mjs';
-import {typeset} from '../src/editorial.mjs';
+import {catalog, esc} from '../src/views.mjs';
+import {termShareCopy, typeset} from '../src/editorial.mjs';
 const root=resolve(import.meta.dirname,'..');
 const data=JSON.parse(readFileSync(resolve(root,'data/catalog.json'),'utf8'));
 test('all 235 cards, source links, categories and collections are published',()=>{
@@ -52,7 +52,7 @@ test('word search handles misspellings, keyboard layout, full questions and usef
 });
 
 test('every published term has unique metadata and a downloadable 1200 by 630 PNG', () => {
- const titles=new Set(),descriptions=new Set(),images=new Set(),hashes=new Set();
+ const titles=new Set(),descriptions=new Set(),shareTitles=new Set(),shareDescriptions=new Set(),images=new Set(),hashes=new Set();
  for (const c of allConcepts(data)) {
   const html=readFileSync(resolve(root,'dist/term/'+c.slug+'.html'),'utf8');
   const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
@@ -60,8 +60,11 @@ test('every published term has unique metadata and a downloadable 1200 by 630 PN
   const imageURL=html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
   const canonical=html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   assert.ok(title&&desc&&canonical&&imageURL,c.slug);
-  assert.ok(html.includes(`property="og:title" content="${title}"`),c.slug);
-  assert.ok(html.includes(`property="og:description" content="${desc}"`),c.slug);
+  const share=termShareCopy(c);
+  assert.ok(html.includes(`property="og:title" content="${esc(share.title)}"`),c.slug);
+  assert.ok(html.includes(`property="og:description" content="${esc(share.description)}"`),c.slug);
+  assert.ok(html.includes(`name="twitter:title" content="${esc(share.title)}"`),c.slug);
+  assert.ok(html.includes(`name="twitter:description" content="${esc(share.description)}"`),c.slug);
   assert.ok(html.includes(`property="og:url" content="${canonical}"`),c.slug);
   assert.ok(html.includes(`name="twitter:image" content="${imageURL}"`),c.slug);
   const url=new URL(imageURL);
@@ -72,10 +75,16 @@ test('every published term has unique metadata and a downloadable 1200 by 630 PN
   assert.equal(file.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.equal(file.readUInt32BE(16),1200);
   assert.equal(file.readUInt32BE(20),630);
-  hashes.add(createHash('sha256').update(file).digest('hex'));
+  const hash=createHash('sha256').update(file).digest('hex');
+  assert.equal(url.searchParams.get('v'),hash.slice(0,12));
+  hashes.add(hash);
   titles.add(title);descriptions.add(desc);images.add(imageURL);
+  shareTitles.add(share.title);shareDescriptions.add(share.description);
  }
- for (const values of [titles,descriptions,images,hashes]) assert.equal(values.size,allConcepts(data).length);
+ for (const values of [titles,descriptions,shareTitles,shareDescriptions,images,hashes]) assert.equal(values.size,allConcepts(data).length);
+ const example=readFileSync(resolve(root,'dist/term/shipperit.html'),'utf8');
+ assert.match(example, /property="og:title" content="Шипперить — что это значит на подростковом\?"/);
+ assert.match(example, /property="og:description" content="Представлять двух героев или знакомых романтической парой\. Энциклопедия молодёжной культуры НЭН\./);
 });
 
 

@@ -220,6 +220,47 @@ document.addEventListener('click', async event => {
  }
 });
 
+function setupSharing(section) {
+ const menu = section.querySelector('.share-more');
+ const trigger = menu.querySelector('summary');
+ const feedback = section.querySelector('[data-share-feedback]');
+ const fallback = section.querySelector('[data-share-fallback]');
+ const address = fallback.querySelector('input');
+ for (const button of section.querySelectorAll('[data-copy-share]')) button.hidden = false;
+
+ section.addEventListener('click', async event => {
+  const copy = event.target.closest('[data-copy-share]');
+  if (menu.open && event.target.closest('.share-menu a, .share-menu button')) {
+   menu.open = false;
+   trigger.focus();
+  }
+  if (!copy) return;
+  try {
+   await navigator.clipboard.writeText(address.value);
+   fallback.hidden = true;
+   feedback.textContent = 'Ссылка скопирована.';
+  } catch {
+   fallback.hidden = false;
+   feedback.textContent = 'Ссылка выделена. Её можно скопировать.';
+   address.focus();
+   address.select();
+  }
+ });
+ document.addEventListener('pointerdown', event => {
+  if (menu.open && !menu.contains(event.target)) menu.open = false;
+ });
+ menu.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.open) {
+   menu.open = false;
+   trigger.focus();
+   event.preventDefault();
+  }
+ });
+}
+
+const sharing = document.querySelector('[data-sharing]');
+if (sharing) setupSharing(sharing);
+
 const searchArea = document.querySelector('[data-suggest]');
 if (searchArea) setupSuggestions(searchArea);
 if (path === '/catalog' || path.startsWith('/catalog/page/') || path.startsWith('/category/') || path.startsWith('/collections/')) setupCatalog();

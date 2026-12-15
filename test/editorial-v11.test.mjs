@@ -39,7 +39,7 @@ test('every section and collection uses a different editorial collage', () => {
  assert.equal(hashes.size, pages.length);
 });
 
-test('a concept uses its own illustration when available and shares through one text row', () => {
+test('a concept uses its own illustration and offers matching icon controls and sharing menu', () => {
  for (const c of d.concepts) {
   const html = read(`dist/term/${c.slug}.html`).toString();
   const art = wordCollage(c);
@@ -56,9 +56,10 @@ test('a concept uses its own illustration when available and shares through one 
   }
   const share = html.match(/<section class="sharing"[\s\S]*?<\/section>/)?.[0];
   assert.ok(share, c.slug);
-  assert.equal((share.match(/<a\b/g) || []).length, 3, c.slug);
-  assert.match(share, />Telegram<.*>ВКонтакте<.*>PNG</s);
-  assert.doesNotMatch(html, /WhatsApp|wa\.me|data-share|data-copy|share-jump|Скопировать ссылку/i);
+  assert.equal((share.match(/class="share-control"/g) || []).length, 5, c.slug);
+  assert.match(share, /aria-label="Поделиться в Telegram".*?aria-label="Поделиться ВКонтакте".*?aria-label="Скачать карточку PNG".*?aria-label="Скопировать ссылку".*?aria-label="Другие способы поделиться"/s);
+  assert.match(share, /<details class="share-more">.*class="share-menu".*href="mailto:.*>По почте<.*>Посмотреть обложку</s);
+  assert.doesNotMatch(html, /WhatsApp|wa\.me|share-jump/i);
   const related = html.match(/<section class="related"[\s\S]*?<\/section>/)?.[0] || '';
   assert.ok((related.match(/<li>/g) || []).length <= 2, c.slug);
  }

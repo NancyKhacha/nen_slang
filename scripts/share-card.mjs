@@ -1,7 +1,7 @@
 import {resolve} from 'node:path';
 import {createCanvas, GlobalFonts, loadImage} from '@napi-rs/canvas';
 import {projectCollage, wordCollage} from '../src/collages.mjs';
-import {encyclopedia, project, typeset} from '../src/editorial.mjs';
+import {encyclopedia, parentPurpose, project, termShareCopy, typeset} from '../src/editorial.mjs';
 
 const palette = {ink:'#2a2141', paper:'#f9f7f1', purple:'#8052cd', lavender:'#cdb7eb', soft:'#423c50'};
 const display = '"Share Fira Latin", "Share Fira Cyrillic", sans-serif';
@@ -25,29 +25,35 @@ function wrapText(ctx, text, maxWidth) {
 }
 
 function drawWord(ctx, word, width) {
- // The picture represents the glyph. The caption carries the written name of the emoji.
- const label = word.title.replace(/^(?:[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\ufe0e\ufe0f\u200d]\s*)+/u, '') || word.title;
- const lead = (word.teaser || '').trim();
- font(ctx, 25, true);
- const notes = lead === word.definition.trim() ? [] : wrapText(ctx, lead, width - 32);
- let size = 96;
+ const {label, prompt, lead} = termShareCopy(word);
+ font(ctx, 31);
+ const questions = wrapText(ctx, prompt, width);
+ font(ctx, 24, true);
+ const notes = wrapText(ctx, lead, width - 32);
+ const questionHeight = 12 + questions.length * 38;
+ const noteHeight = notes.length ? 9 + notes.length * 31 : 0;
+ let size = 92;
  let lines;
- for (; size > 36; size -= 4) {
+ for (; size > 40; size -= 4) {
   font(ctx, size);
   lines = wrapText(ctx, label, width);
-  if (lines.length <= 2 && lines.every(line => ctx.measureText(line).width <= width)) break;
+  const fits = lines.length * size * 1.05 + questionHeight + noteHeight <= 350;
+  if (fits && lines.length <= 2 && lines.every(line => ctx.measureText(line).width <= width)) break;
  }
  font(ctx, size);
  lines = wrapText(ctx, label, width);
  ctx.textBaseline = 'middle';
  ctx.fillStyle = palette.ink;
  const step = size * 1.05;
- const noteHeight = notes.length ? 18 + notes.length * 33 : 0;
- const top = 338 - (lines.length * step + noteHeight) / 2;
+ const top = 291 - (lines.length * step + questionHeight + noteHeight) / 2;
  lines.forEach((line, i) => ctx.fillText(line, 64, top + (i + .5) * step, width));
- font(ctx, 25, true);
+ const questionTop = top + lines.length * step + 12;
+ font(ctx, 31);
+ ctx.fillStyle = palette.purple;
+ questions.forEach((line, i) => ctx.fillText(line, 64, questionTop + (i + .5) * 38, width));
+ font(ctx, 24, true);
  ctx.fillStyle = palette.soft;
- notes.forEach((line, i) => ctx.fillText(line, 64, top + lines.length * step + 18 + (i + .5) * 33, width - 32));
+ notes.forEach((line, i) => ctx.fillText(line, 64, questionTop + questions.length * 38 + 9 + (i + .5) * 31, width - 32));
 }
 
 function paper(ctx, points) {
@@ -114,8 +120,7 @@ export function shareCardRenderer(publicDir) {
   return assets.get(path);
  }
  return {
-  async word(word, taxonomy) {
-   const category = taxonomy.categories.find(c => c.id === word.categories[0]);
+  async word(word) {
    const art = wordCollage(word);
    const [logo, divider, image] = await Promise.all([asset('logo.svg'), asset('dividers/divider.svg'), art && asset(art.path)]);
    const {canvas, ctx} = newCard(1200, 630);
@@ -124,15 +129,17 @@ export function shareCardRenderer(publicDir) {
     drawCredit(ctx, art.credit, 692, 557, 457);
    }
    ctx.drawImage(logo, 64, 51, 108, 108 * logo.height / logo.width);
-   font(ctx, 22);
-   ctx.fillStyle = palette.purple;
-   ctx.fillText((category?.title || encyclopedia).toLocaleUpperCase('ru'), 64, 186, 600);
    drawWord(ctx, word, art ? 600 : 1050);
    const ruleWidth = art ? 561 : divider.width;
-   ctx.drawImage(divider, divider.width - ruleWidth, 0, ruleWidth, divider.height, 64, 500, ruleWidth, divider.height);
-   font(ctx, 30);
+   ctx.drawImage(divider, divider.width - ruleWidth, 0, ruleWidth, divider.height, 64, 490, ruleWidth, divider.height);
+   ctx.textBaseline = 'alphabetic';
+   font(ctx, 29);
    ctx.fillStyle = palette.ink;
-   ctx.fillText(project, 64, 549);
+   ctx.fillText(project, 64, 541);
+   font(ctx, 20, true);
+   ctx.fillStyle = palette.soft;
+   ctx.fillText(encyclopedia + ' НЭН', 64, 570);
+   ctx.fillText(parentPurpose, 64, 595);
    return canvas.encode('png');
   },
   async project(vertical = false) {
