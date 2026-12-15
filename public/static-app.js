@@ -1,3 +1,4 @@
+import {setupMeter} from './modules/cringe-meter.mjs';
 import {wordCollage} from './modules/collages.mjs';
 import {base, catalogResults, coverImage, dailyWord, esc, href, pageHref, plural, topicSuggestions} from './modules/views.mjs';
 import {allConcepts, search} from './modules/catalog-data.mjs';
@@ -368,6 +369,9 @@ if (queryField) {
   });
  }
 }
+
+const meter=document.querySelector('[data-meter]');
+if(meter)setupMeter(meter);
 
 if (path.startsWith('/term/') && document.referrer) {
  const from = new URL(document.referrer);

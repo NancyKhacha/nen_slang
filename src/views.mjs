@@ -1,3 +1,4 @@
+import {meterView} from './cringe-meter.mjs';
 import {hasMemeExample, memeExample, previewSize, projectCollage, themeCollage, wordCollage} from './collages.mjs';
 import {categoriesCopy, collectionMetadata, encyclopedia, project, termSearchCopy, termShareCopy, typeset} from './editorial.mjs';
 import {telegram, vk} from './share-icons.mjs';
@@ -466,6 +467,7 @@ export function detail(db, c, imageVersion = '') {
   ${sectionName(c) ? link('/category/' + c.categories[0], text(sectionName(c)), 'tag') : ''}
   <h1>${text(c.title)}</h1>${aliases.length ? `<p class="aliases">${aliases.map(text).join(' · ')}</p>` : ''}
   <p class="definition" data-nosnippet>${text(c.definition)}</p>
+  ${meterView(esc(c.id))}
  </header>
  ${c.examples?.length ? `<section class="example-section"><h2>Как это звучит</h2>${c.examples.map(x => `<blockquote class="example" data-nosnippet>${text(c.exampleKind === 'illustrative' ? x.replace(/^[«“"]|[»”"]$/g, '') : x)}</blockquote>`).join('')}</section>` : ''}
  <figure class="detail-art${cover.height > cover.width ? ' detail-art-tall' : ''}">${image(cover.path, {width:cover.width, height:cover.height, alt:cover.alt || '', priority:true})}${credit(cover)}</figure>

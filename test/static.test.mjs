@@ -264,3 +264,16 @@ test('play works with its own snapshot and skips missing cards before sampling',
   assert.equal(questions({...snapshot,concepts}).length,0);
  }
 });
+
+test('each definition has one private meter keyed by stable concept ID',()=>{
+ const ids=new Set();
+ for(const card of allConcepts(data)){
+  const html=readFileSync(resolve(root,'dist/term/'+card.slug+'.html'),'utf8');
+  assert.match(html,/class="definition"[^>]*>[^<]+<\/p>\s*<section class="cringe-meter"/);
+  assert.equal(html.split('data-meter="').length,2);
+  assert.ok(html.includes('data-meter="'+esc(card.id)+'"'));
+  assert.equal(ids.has(card.id),false);
+  ids.add(card.id);
+  assert.deepEqual([...html.matchAll(/data-rating="([^"]+)"/g)].map(m=>m[1]),['normal','ironic','cringe']);
+ }
+});

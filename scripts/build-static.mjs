@@ -58,7 +58,7 @@ function listing(path, collection = '', category = '') {
 
 try {
  mkdirSync(resolve(next, 'assets/modules'), {recursive:true});
- for (const file of ['views.mjs', 'game.mjs', 'battle.mjs', 'collages.mjs', 'word-collages.mjs', 'editorial.mjs', 'word-previews.mjs', 'catalog-data.mjs', 'search.mjs', 'taxonomy.mjs', 'relevance.mjs', 'phrasebook.mjs', 'illustrations.mjs', 'share-icons.mjs']) {
+ for (const file of ['views.mjs', 'cringe-meter.mjs', 'game.mjs', 'battle.mjs', 'collages.mjs', 'word-collages.mjs', 'editorial.mjs', 'word-previews.mjs', 'catalog-data.mjs', 'search.mjs', 'taxonomy.mjs', 'relevance.mjs', 'phrasebook.mjs', 'illustrations.mjs', 'share-icons.mjs']) {
   cpSync(resolve(root, 'src', file), resolve(next, 'assets/modules', file));
  }
  // Keep the old module URLs available to already open tabs. New pages load one

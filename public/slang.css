@@ -327,6 +327,29 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 .aliases { color: var(--soft); overflow-wrap: anywhere; }
 .definition { margin-top: 14px; font-size: clamp(18px, 1.75vw, 22px); line-height: 1.55; }
 .definition, .tile-lead, .intro { text-wrap: pretty; }
+.cringe-meter { margin-top: 22px; max-width: 460px; }
+.meter-heading, .meter-actions { display: flex; align-items: center; gap: 10px; }
+.meter-heading h2 { font-size: 22px; }
+.meter-heading svg { width: 35px; height: auto; }
+.meter-needle { transform-origin: 21px 22px; }
+@media (prefers-reduced-motion: no-preference) {
+ .meter-needle { transition: transform .18s ease-out; }
+}
+.cringe-meter[data-rating="normal"] .meter-needle { transform: rotate(-61deg); }
+.cringe-meter[data-rating="cringe"] .meter-needle { transform: rotate(61deg); }
+.meter-message { margin-top: 8px; color: var(--soft); font-size: 14px; }
+.meter-message:empty { margin: 0; }
+.meter-options { display: grid; grid-template-columns: 1fr 1fr 1.24fr; gap: 6px; margin-top: 12px; }
+.cringe-meter button { touch-action: manipulation; font-weight: 600; font-size: 14px; line-height: 1.25; min-height: 44px; }
+.meter-options button { background: transparent; padding: 7px 3px; border-radius: var(--r); border: 1.5px solid var(--divider); }
+@media (hover: hover) {
+ .meter-options button:hover { background: var(--plate); border-color: var(--accent); }
+}
+.meter-options button[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: white; }
+.meter-actions { justify-content: space-between; flex-wrap: wrap; gap: 0 8px; }
+.meter-actions button { padding: 0; color: #6539a9; border: 0; background: transparent; text-decoration: underline; text-underline-offset: .22em; }
+.meter-actions [data-clear] { color: var(--soft); font-weight: 400; }
+.cringe-meter[data-rating=""] .meter-needle { visibility: hidden; transition: none; }
 .detail-art { width: fit-content; max-width: 100%; margin-top: 24px; }
 .detail-art img { width: auto; max-width: min(100%, 720px); max-height: 520px; height: auto; border-radius: var(--r); }
 .detail-art-tall img { max-height: 440px; }
