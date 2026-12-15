@@ -361,8 +361,10 @@ export function termMetadata(c, imageVersion = '') {
  };
 }
 
-function sharing(c) {
- const address = origin() + pageHref(termPath(c));
+function sharing(c, imageVersion) {
+ const shareURL = new URL(origin() + pageHref(termPath(c)));
+ if (imageVersion) shareURL.searchParams.set('v', imageVersion);
+ const address = shareURL.href;
  const url = encodeURIComponent(address);
  const share = termShareCopy(c);
  const title = encodeURIComponent(share.title);
@@ -371,7 +373,7 @@ function sharing(c) {
  const vkUrl = 'https://vk.com/share.php?url=' + url + '&title=' + title;
  const emailUrl = 'mailto:?subject=' + title + '&body=' + encodeURIComponent(message + '\n\n' + address);
  const png = href(termImage(c));
- const local = ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(address).hostname);
+ const local = ['127.0.0.1', 'localhost', '[::1]'].includes(shareURL.hostname);
  return `<section class="sharing" aria-labelledby="share-heading" data-sharing>
  <div class="sharing-bar"><h2 id="share-heading">${text('Поделиться словом')}</h2>
  <div class="share-actions">
@@ -432,7 +434,7 @@ export function detail(db, c, imageVersion = '') {
  <figure class="detail-art${cover.height > cover.width ? ' detail-art-tall' : ''}">${image(cover.path, {width:cover.width, height:cover.height, alt:cover.alt || '', priority:true})}${credit(cover)}</figure>
  ${comparison(db, c)}
  ${c.history ? `<section class="word-history"><h2>Откуда взялось</h2><p data-nosnippet>${text(c.history)}</p></section>` : ''}
- ${sharing(c)}
+ ${sharing(c, imageVersion)}
  ${related.length || topic || sources.length ? `<aside class="detail-reading">${rule()}
   ${related.length ? `<section class="related"><h2>По теме</h2><ul>${related.map(word => `<li>${link(termPath(word), text(word.title))}</li>`).join('')}</ul></section>` : ''}
   ${topic ? `<p class="detail-collection">${text("В подборке")} ${link('/collections/' + topic.id, '«' + text(topic.title) + '»')}</p>` : ''}

@@ -81,6 +81,10 @@ test('every published term has unique metadata and a downloadable 1200 by 630 PN
   assert.equal(file.readUInt32BE(20),630);
   const hash=createHash('sha256').update(file).digest('hex');
   assert.equal(url.searchParams.get('v'),hash.slice(0,12));
+  const shared=new URL(canonical);
+  shared.search=url.search;
+  assert.ok(html.includes(`id="share-address" type="url" readonly value="${shared.href}"`),c.slug);
+  assert.ok(html.includes(`https://t.me/share/url?url=${encodeURIComponent(shared.href)}&amp;text=`),c.slug);
   hashes.add(hash);
   titles.add(title);descriptions.add(desc);images.add(imageURL);
   shareTitles.add(share.title);shareDescriptions.add(share.description);
