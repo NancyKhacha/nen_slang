@@ -20,13 +20,8 @@ export function pageHref(path) {
 }
 const origin = () => (env.PUBLIC_ORIGIN || (typeof location !== 'undefined' ? location.origin : 'https://nen-slang.vercel.app')).replace(/\/$/, '');
 const link = (path, text, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${esc(pageHref(path))}">${text}</a>`;
-const shortCategory = {slang:'Сленг', people:'Типажи', trends:'Тренды', memes:'Мемы', aesthetics:'Эстетики', gestures:'Эмодзи и жесты', past:'В наше время…', cringe:'Уже кринж'};
+const shortCategory = {slang:'Сленг', people:'Типажи', trends:'Тренды', memes:'Мемы', aesthetics:'Эстетики', gestures:'Эмодзи и жесты', past:'Для олдов', cringe:'Уже кринж'};
 const browseOrder = ['slang', 'memes', 'trends', 'gestures', 'aesthetics', 'people', 'cringe', 'past'];
-const categoryHints = {
- slang:'Значения слов и выражений', memes:'Шутки из соцсетей и их герои', trends:'Увлечения и новые привычки',
- gestures:'Смайлики в чатах и жесты из видео', aesthetics:'Образы и стили из соцсетей', people:'Кого называют скуфами и пикми',
- cringe:'Что недавно вышло из моды', past:'Как говорили раньше и как говорят сейчас',
-};
 const sectionName = c => shortCategory[c.categories[0]] || '';
 const termPath = c => '/term/' + c.slug;
 const text = value => esc(typeset(value));
@@ -64,7 +59,7 @@ function siteNav(path) {
  const item = (url, label, icon) => `<a href="${pageHref(url)}"${section === url || (icon && url === '/catalog' && section === '/category/past') ? ` aria-current="${path === url ? 'page' : 'location'}"` : ''}>${icon || ''}<span>${text(label)}</span></a>`;
  return `<header class="header"><div class="wrap masthead">
  <a class="brand" href="${href('/')}" aria-label="НЭН. ${encyclopedia}. На главную">${logo()}<span>Энциклопедия<br>молодёжной культуры</span></a>
- <nav class="nav" aria-label="Основная навигация">${item('/catalog', 'Поиск')}${item('/collections', 'Подборки')}${item('/category/past', 'В наше время…')}${item('/play', 'Игра')}</nav>
+ <nav class="nav" aria-label="Основная навигация">${item('/catalog', 'Поиск')}${item('/collections', 'Подборки')}${item('/category/past', 'Для олдов')}${item('/play', 'Игра')}</nav>
  ${link('/random', `${icons.shuffle}<span>Случайное слово</span>`, 'button outline random-top')}
  ${link('/about', 'О проекте', 'about-mobile')}
  </div></header>
@@ -95,7 +90,7 @@ ${siteNav(path)}
 <main id="main">${content}</main>
 <footer class="footer"><div class="wrap footer-inner">
  <div><a class="footer-brand" href="${href('/')}" aria-label="НЭН, на главную энциклопедии">${logo(89)}</a><p>${project}</p>${path === '/' ? `<p class="photo-credit">${text(projectCollage.credit)}</p>` : ''}</div>
- <nav aria-label="Энциклопедия">${link('/catalog', text('Поиск по энциклопедии'))}${link('/collections', 'Подборки')}${link('/category/past', text('В наше время…'))}</nav>
+ <nav aria-label="Энциклопедия">${link('/catalog', text('Поиск по энциклопедии'))}${link('/collections', 'Подборки')}${link('/category/past', text('Для олдов'))}</nav>
  <nav aria-label="О проекте">${link('/about', 'О проекте')}${link('/privacy', 'Приватность')}<a href="https://n-e-n.ru/">Журнал НЭН ${icons.upRight}</a></nav>
 </div></footer></body></html>`;
 }
@@ -104,9 +99,9 @@ function searchForm(q = '', suggestions = false) {
  return `<div class="search-area"${suggestions ? ' data-suggest' : ''}>
  <form class="search global-search" action="${pageHref('/catalog')}" role="search">
   <label class="sr" for="query">Поиск по энциклопедии</label>
-  <div class="search-field">${icons.search}<input id="query" type="search" name="q" value="${esc(q)}" maxlength="160" placeholder="Слово или мем" autocomplete="off" enterkeyhint="search"${suggestions ? ' aria-controls="search-suggestions"' : ''}>
-   <button class="clear-query" type="button" aria-label="Очистить запрос" hidden>${icons.clear}</button></div>
-  <button class="button search-submit" type="submit">Найти</button>
+  <div class="search-field"><input id="query" type="search" name="q" value="${esc(q)}" maxlength="160" placeholder="Например, кринж, аура, скуф" autocomplete="off" enterkeyhint="search"${suggestions ? ' aria-controls="search-suggestions"' : ''}>
+   <button class="clear-query" type="button" aria-label="Очистить запрос" hidden>${icons.clear}</button>
+   <button class="search-submit" type="submit" aria-label="Искать">${icons.search}</button></div>
  </form>
  ${suggestions ? '<div id="search-suggestions" class="search-suggestions" hidden></div><p class="sr" role="status" data-search-status></p>' : ''}
  </div>`;
@@ -127,12 +122,13 @@ function grid(cards, heading, category, searching) {
   return card(c, heading, category, searching, show ? cover : null);
  }).join('')}</div>`;
 }
-function sectionNav(described = false) {
+function sectionNav(compact = false) {
  const entries = browseOrder.map(id => {
-  const label = text(categoriesCopy[id][0]);
-  return link('/category/' + id, described ? `<span>${label}</span><small>${text(categoryHints[id])}</small>${coverImage({...themeCollage(id), alt:''})}` : label);
+  const title = compact ? shortCategory[id] : categoriesCopy[id][0];
+  const icon = compact ? coverImage({...themeCollage(id), alt:''}) : '';
+  return link('/category/' + id, icon + `<span>${text(title)}</span>`);
  });
- return `<nav class="${described ? 'topic-index' : 'section-links'}" aria-label="Разделы энциклопедии">${entries.join('')}</nav>`;
+ return `<nav class="${compact ? 'wrap topic-index' : 'section-links'}" aria-label="Разделы энциклопедии">${entries.join('')}</nav>`;
 }
 
 export function coverImage(cover) {
@@ -196,25 +192,47 @@ const startOrder = ['nisheviy', 'cringe', 'aura', 'brainrot', 'crush', 'sigma', 
 const startCards = db => startOrder.map(slug => db.concepts.find(c => !c.hidden && c.slug === slug && c.topics.includes('start-here'))).filter(Boolean);
 const sectionLink = (path, label) => link(path, `${text(label)} ${icons.arrow}`, 'text-link');
 
+function dayPair(db, date) {
+ const pool = currentPool(allConcepts(db), date);
+ const comparisons = new Map([...db.generationPairs, ...db.curatedGenerationPairs].map(p => [p.now, p]));
+ const phrase = c => {
+  const pair = comparisons.get(c.slug);
+  return pair && analogs(pair).find(a => a.length <= 38);
+ };
+ // Keep the launch day's word when switching to a rotation of complete short pairs.
+ const eligible = pool.filter(phrase).sort((a, b) => a.id.localeCompare(b.id));
+ if (!eligible.length) return;
+ const launch = Date.UTC(2026, 11, 15);
+ const first = wordOfDay(pool, new Date(launch));
+ const offset = Math.max(0, eligible.indexOf(first));
+ const days = Math.floor((date.getTime() - launch) / 86400000);
+ const word = eligible.at((offset + days) % eligible.length);
+ return {word, then:phrase(word)};
+}
+
 export function dailyWord(db, date = new Date()) {
- const c = wordOfDay(currentPool(allConcepts(db), date), date);
- if (!c) return '';
- const cover = wordCollage(c);
- const pair = (db.curatedGenerationPairs || []).find(p => p.now === c.slug) || db.generationPairs?.find(p => p.now === c.slug);
- const phrase = pair && analogs(pair).find(a => a.length <= 48);
- return `<section class="day"><h2 class="eyebrow">Слово дня</h2>
- <a class="daily-word" href="${pageHref(termPath(c))}"><h3>${text(c.title)}</h3>
- <p data-nosnippet>${text(termShareCopy(c).lead)}</p>
- <figure>${coverImage(cover)}${credit(cover)}</figure></a></section>
- <section class="comparison"><h2 class="eyebrow">${text('В наше время…')}</h2>
- ${phrase ? `<p data-nosnippet>«${text(phrase)}»</p>` : ''}
- ${sectionLink('/category/past', phrase ? 'Ещё сравнения' : 'Как говорили раньше')}</section>`;
+ const pair = dayPair(db, date);
+ if (!pair) return '';
+ const {word, then} = pair;
+ const cover = wordCollage(word);
+ const longest = Math.max(...[word.title, then].flatMap(value => typeset(value).split(/[ -]/).map(part => part.length)));
+ const side = (label, value, target) => `<a class="daily-side" href="${pageHref(target)}">
+  <h2 class="eyebrow">${text(label)}</h2><p data-nosnippet>${text(value)}</p></a>`;
+ const past = db.curatedGenerationPairs.some(p => p.now === word.slug)
+  ? '/category/past#word-' + word.slug : termPath(word) + '#then';
+ return `<div class="daily-pair${longest > 9 || then.length > 28 ? ' daily-long' : ''}">
+  ${side('Слово дня', word.title, termPath(word))}
+  <div class="daily-art">${coverImage(cover)}</div>
+  ${side('Для олдов', then, past)}
+ </div>
+ <p class="daily-meaning" data-nosnippet>${text(termShareCopy(word).lead)}</p>
+ ${cover.credit ? `<p class="daily-credit">${text(cover.credit)}</p>` : ''}`;
 }
 export function home(db) {
  applyTaxonomy(db);
  const current = allConcepts(db).filter(isCurrent);
  const date = new Date();
- const pictures = new Set([wordCollage(wordOfDay(currentPool(current, date), date) || {})?.path]);
+ const pictures = new Set([wordCollage(dayPair(db, date)?.word || {})?.path]);
  const fresh = [];
  for (const word of freshConcepts(current, date)) {
   const art = wordCollage(word);
@@ -224,21 +242,17 @@ export function home(db) {
   if (fresh.length === 6) break;
  }
  const portrait = projectCollage;
- const quick = ['cringe', 'aura', 'skuf'].map(slug => current.find(c => c.slug === slug)).filter(Boolean);
  return layout('Подростковый сленг, мемы и тренды — «' + project + '»', `
  <section class="wrap home-intro"><div class="hero-copy">
   <h1>Мам, ты <span>не&nbsp;выкупаешь!</span></h1>
   <p class="hero-lead">${text('Объясняем сленг, мемы и тренды подростков')}</p>
   ${searchForm('', true)}
-  ${quick.length ? `<div class="search-examples"><span>Например</span>${quick.map(c => link(termPath(c), esc(c.title.toLocaleLowerCase('ru')))).join('')}</div>` : ''}
  </div><figure class="hero-art">
   ${image(portrait.path, {className:'hero-photo', alt:'Девушка в пиксельных очках', width:1460, height:1095, priority:true})}
   ${credit(portrait)}
  </figure></section>
+ ${sectionNav(true)}
  <div class="wrap home-features" data-daily-word="${date.toISOString().slice(0, 10)}">${dailyWord(db, date)}</div>
- <section class="wrap home-section home-topics">${rule()}
-  <h2 class="section-head">Разделы энциклопедии</h2>${sectionNav(true)}
- </section>
  ${fresh.length ? `<section class="wrap home-section">${rule()}<h2 class="section-head">Что новенького?</h2>${wordTiles(fresh, 'h3')}<p class="section-end">${sectionLink('/catalog#query', 'Поиск по энциклопедии')}</p></section>` : ''}
  <section id="collections" class="wrap home-section">${rule()}<h2 class="section-head">Подборки</h2>${collectionTiles(db, ['start-here', 'relationships', 'words-of-year'])}<p class="section-end">${sectionLink('/collections', 'Все подборки')}</p></section>`,
  {
@@ -321,7 +335,7 @@ function pastPage(db) {
  <div class="pair-grid">${pairs.filter(p => bySlug.has(p.now)).map(p => {
   const c = bySlug.get(p.now);
   return `<article class="pair-card" id="word-${c.slug}"><div class="pair-words"><div><p class="eyebrow">Сейчас</p><h2>${link(termPath(c), text(c.title))}</h2><p data-nosnippet>${text(teaser(c))}</p></div>
-  <span class="pair-arrow">${icons.arrow}</span><div><p class="eyebrow">${text('В наше время')}</p><div class="pair-analogs" data-nosnippet>${analogs(p).map(t => `<strong>${text(t)}</strong>`).join('')}</div></div></div>${p.note ? `<p class="caption pair-note" data-nosnippet>${text(p.note)}</p>` : ''}</article>`;
+  <span class="pair-arrow">${icons.arrow}</span><div><p class="eyebrow">${text('Раньше')}</p><div class="pair-analogs" data-nosnippet>${analogs(p).map(t => `<strong>${text(t)}</strong>`).join('')}</div></div></div>${p.note ? `<p class="caption pair-note" data-nosnippet>${text(p.note)}</p>` : ''}</article>`;
  }).join('')}</div><p class="history-note">${text('Исторические карточки можно найти через')} ${link('/catalog#query', text('поиск по энциклопедии'))}.</p></section>`,
  {path:'/category/past', description});
 }
@@ -416,7 +430,7 @@ function comparison(db, c) {
  const pairs = (db.generationPairs || []).filter(p => p.now === c.slug);
  const single = db.noAnalogueExamples?.[c.slug];
  if (!pairs.length && !single) return '';
- return `<section class="generation-answers"><h2>А мы говорили…</h2>${pairs.length ? pairs.map(p => `<div data-nosnippet>
+ return `<section class="generation-answers" id="then"><h2>А мы говорили…</h2>${pairs.length ? pairs.map(p => `<div data-nosnippet>
  ${p.then.length > 80 ? `<p class="analogue">${text(p.then)}</p>` : `<ul>${analogs(p).map(t => `<li>${text(t)}</li>`).join('')}</ul>`}
  ${p.note ? `<p class="caption">${text(p.note)}</p>` : ''}</div>`).join('') : `<p data-nosnippet>${text(single)}</p>`}
  ${sectionLink('/category/past', 'Ещё сравнения')}</section>`;

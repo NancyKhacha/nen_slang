@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {dailyWord, esc} from '../src/views.mjs';
 import {search} from '../src/catalog-data.mjs';
 import {typeset} from '../src/editorial.mjs';
 import {phraseMatches} from '../src/phrasebook.mjs';
@@ -27,9 +28,9 @@ test('new collections, home order, pairs and hidden phrasebook',()=>{
  for(const t of d.taxonomy.collections)assert.ok(read('dist/collections/'+t.id+'.html').includes(typeset(t.title)));
  const pairs=read('dist/category/past.html');assert.equal((pairs.match(/class="pair-card"/g)||[]).length,68);assert.ok(pairs.includes(typeset('на душе пусто')));
  assert.ok(!home.includes('nav-brand'));
- const positions=['Слово дня',typeset('<h2 class="eyebrow">В наше время…</h2>'),'aria-label="Разделы энциклопедии"','Что новенького?','href="/catalog#query"',typeset('<h3 class="tile-title">С чего начать?</h3>'),'<h3 class="tile-title">Слова года: самое актуальное</h3>','class="text-link" href="/collections"'].map(s=>home.indexOf(s));
+ const positions=['aria-label="Разделы энциклопедии"','Слово дня',typeset('<h2 class="eyebrow">Для олдов</h2>'),'Что новенького?','href="/catalog#query"',typeset('<h3 class="tile-title">С чего начать?</h3>'),'<h3 class="tile-title">Слова года: самое актуальное</h3>','class="text-link" href="/collections"'].map(s=>home.indexOf(s));
  assert.ok(positions.every((p,i)=>p>=0&&(!i||p>positions[i-1])));
- for(const id of ['slang','memes','trends','gestures','aesthetics','people','cringe','past']) assert.match(home,new RegExp('href="/category/'+id+'"><span>[^<]+</span><small>[^<]+</small>'));
+ for(const id of ['slang','memes','trends','gestures','aesthetics','people','cringe','past']) assert.match(home,new RegExp('href="/category/'+id+'"><img [^>]+><span>[^<]+</span></a>'));
  assert.doesNotMatch(home,/поводы поговорить|Все понятия|href="\/translate"/);
  assert.ok(!read('dist/translate.html').includes('id="phrasebook"'));
  assert.equal(search(pub,{q:'  НИШЕВЫЙ  '})[0].slug,'nisheviy');assert.equal(search(pub,{q:'brainrot'})[0].slug,'brainrot');assert.equal(search(pub,{q:'krash'})[0].slug,'crush');assert.ok(search(pub,{q:'капуст'}).some(c=>c.slug==='kapusta'));
@@ -43,4 +44,27 @@ test('v8 images, exact credits, sharing, nosnippet and sitemap',()=>{
  const manifest=JSON.parse(read('docs/illustration-manifest-v8.json'));assert.equal(manifest.downloaded,10);
  for(const c of pub.concepts){const html=read('dist/term/'+c.slug+'.html');assert.match(html,/class="definition" data-nosnippet/);assert.ok(html.includes('https://t.me/share/url?url='));assert.ok(html.includes('https://vk.com/share.php?url='));assert.ok(!html.includes('https://wa.me/'));assert.ok(html.includes('noindex,follow'));assert.ok(!html.includes('content="'+c.definition.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"'));if(d.generationPairs.some(p=>p.now===c.slug))assert.ok(html.includes('А мы говорили…'));for(const m of html.matchAll(/<img[^>]+src="([^"?]+)/g))assert.ok(fs.existsSync(new URL('../dist/'+m[1],import.meta.url)));}
  assert.ok(read('dist/sitemap.xml').includes(`${canonicalOrigin}/term/lor`));assert.ok(!read('dist/index.html').includes('Тематическая подборка'));
+});
+
+test('one search action, compact navigation and matching editorial phrases', () => {
+ for (const file of ['index', 'catalog']) {
+  const page = read('dist/' + file + '.html');
+  const form = page.match(/<form class="search global-search"[\s\S]*?<\/form>/)[0];
+  assert.match(form, /placeholder="Например, кринж, аура, скуф"/);
+  assert.match(form, /type="submit" aria-label="Искать"><svg/);
+  assert.equal((form.match(/type="submit"/g) || []).length, 1);
+  assert.doesNotMatch(page, /search-examples|>Найти<|В[\s\u00a0]наше время…/);
+ }
+ const home = read('dist/index.html');
+ const nav = home.match(/<nav class="wrap topic-index"[\s\S]*?<\/nav>/)[0];
+ assert.equal((nav.match(/<a /g) || []).length, 8);
+ assert.doesNotMatch(nav, /<small>/);
+ const pairs = new Map([...pub.generationPairs, ...pub.curatedGenerationPairs].map(p=>[p.now, p.then]));
+ for (let i=0; i<90; i++) {
+  const pair = dailyWord(pub, new Date(Date.UTC(2026,11,15+i)));
+  const slug = pair.match(/href="\/term\/([^"]+)"/)[1];
+  assert.ok(pairs.get(slug).split(';').some(a=>pair.includes('>' + esc(typeset(a.trim())) + '</p>')));
+  assert.equal((pair.match(/class="daily-side"/g) || []).length, 2);
+  assert.match(pair, /Слово дня[\s\S]*class="daily-art"><img [\s\S]*Для\sолдов/);
+ }
 });
