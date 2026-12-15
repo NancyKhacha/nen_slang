@@ -68,3 +68,14 @@ test('one search action, compact navigation and matching editorial phrases', () 
   assert.match(pair, /Слово дня[\s\S]*class="daily-art"><img [\s\S]*Для\sолдов/);
  }
 });
+
+test('the cover stands on its own before search and discovery', () => {
+ const home = read('dist/index.html');
+ const hero = home.match(/<section class="home-intro">[\s\S]*?<\/section>/)[0];
+ assert.match(hero, /<h1>Мам, ты /);
+ assert.match(hero, /class="hero-photo"[^>]*fetchpriority="high"/);
+ assert.doesNotMatch(hero, /<form|<nav|data-daily-word|Что новенького/);
+ const order = [hero, 'class="search global-search"', 'class="wrap topic-index"', 'data-daily-word', 'Что новенького'];
+ const positions = order.map(part=>home.indexOf(part));
+ assert.ok(positions.every((p,i)=>p>=0 && (!i || p>positions[i-1])));
+});

@@ -1,4 +1,5 @@
 :root {
+  --masthead-size: 80px;
   --ink: #2a2141;
   --soft: #423c50;
   --bg: #f9f7f1;
@@ -52,7 +53,7 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
   html { scroll-padding-block-start: 96px; }
   .header { position: sticky; inset-block-start: 0; z-index: 8; }
 }
-.masthead { display: flex; min-height: 80px; align-items: center; justify-content: space-between; gap: 20px; }
+.masthead { display: flex; min-height: var(--masthead-size); align-items: center; justify-content: space-between; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; }
 .brand img { flex: none; }
 .brand span { font: 500 14px/1.25 var(--display); }
@@ -90,34 +91,56 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 
 .home-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .98fr);
-  align-items: center;
-  gap: clamp(14px, 2.8vw, 40px);
-  padding-block: 36px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: calc(100svh - var(--masthead-size) - 1px);
 }
-.hero-copy { position: relative; z-index: 2; padding-bottom: 14px; }
-.hero-copy h1 { margin-bottom: 22px; font-size: clamp(48px, 5.65vw, 78px); line-height: .96; letter-spacing: -.025em; }
+.hero-copy {
+  align-self: center;
+  padding-block: 48px;
+  padding-inline: var(--gutter) 3vw;
+}
+.hero-copy h1 { font-size: min(5.85vw, 124px); line-height: 1; letter-spacing: -.025em; }
 .hero-copy h1 span { display: block; color: var(--accent); }
-.hero-lead { max-width: 460px; margin-bottom: 28px; color: var(--soft); font-size: 18px; line-height: 1.5; }
-.hero-art { width: min(100%, 504px); justify-self: center; position: relative; isolation: isolate; min-width: 0; aspect-ratio: 1.28; }
-.hero-art::before {
-  content: '';
-  position: absolute;
-  inset: 12% 6% 14% 12%;
-  transform: rotate(7deg);
-  background: var(--divider);
-  clip-path: polygon(0 3%, 14% 1%, 25% 3%, 38% 1%, 57% 3%, 66% 0, 77% 2%, 86% 0, 99% 2%, 98% 43%, 100% 78%, 99% 96%, 76% 99%, 56% 98%, 32% 100%, 12% 97%, 1% 99%);
+.hero-lead {
+  margin-top: clamp(24px, 3.5svh, 42px);
+  max-width: 26ch;
+  font-size: clamp(18px, 1.65vw, 28px);
+  line-height: 1.4;
+  color: var(--soft);
+  text-wrap: balance;
 }
-.hero-photo {
-  position: absolute;
-  inset: 5% auto auto 10%;
-  width: 83%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  transform: rotate(-4deg);
-  clip-path: polygon(0 3%, 12% 1%, 19% 2%, 27% 0, 48% 1%, 59% 0, 76% 2%, 92% 0, 99% 1%, 98% 24%, 100% 53%, 99% 74%, 100% 95%, 91% 98%, 70% 97%, 59% 99%, 42% 98%, 28% 100%, 16% 98%, 1% 100%, 2% 82%, 0 62%, 1% 43%);
+.hero-art { position: relative; background: #ffacc6; }
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 51% 42%; }
+.home-search { margin-block: clamp(44px, 7svh, 88px) 36px; }
+.home-search .search-area { max-width: 740px; margin-inline: auto; }
+.photo-credit { font-size: 11px; }
+@media (max-aspect-ratio: 3/2) and (min-aspect-ratio: 6/5) and (min-width: 641px) {
+  .home-intro { grid-template-columns: 45% 55%; }
+  .hero-copy h1 { font-size: 5.25vw; }
+  .hero-photo { object-position: 55% 42%; }
 }
-.hero-art figcaption { position: absolute; bottom: 1%; right: 2%; text-align: right; font-size: 11px; }
+@media (aspect-ratio < 6/5), (max-width: 640px) {
+  .home-intro {
+    grid-template-columns: minmax(0, 1fr);
+    /* Reserve two title lines, the lead and space above the floating navigation. */
+    --copy-room: calc(260px + 25vw + env(safe-area-inset-bottom));
+    grid-template-rows: clamp(190px, min(46svh, 100svh - var(--copy-room)), 96vw) 1fr;
+  }
+  .hero-art { grid-row: 1; }
+  .hero-copy {
+    padding-inline: var(--gutter);
+    padding-block: 30px calc(102px + env(safe-area-inset-bottom));
+  }
+  .hero-copy h1 { font-size: min(12.5vw, 90px); }
+  .hero-lead { margin-top: clamp(18px, 3svh, 30px); font-size: clamp(17px, 4.7vw, 26px); max-width: 100%; }
+}
+@media (aspect-ratio < 6/5) and (min-width: 901px) {
+  .hero-copy { padding-bottom: 30px; }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 520px) and (min-width: 641px) {
+  .hero-copy { padding-block: 26px 84px; }
+  .hero-lead { font-size: 16px; margin-top: 16px; }
+}
 
 .search-area { z-index: 5; position: relative; max-width: 600px; }
 .search-field { position: relative; }
@@ -234,7 +257,6 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 .daily-credit { text-align: center; color: var(--soft); }
 .daily-credit, .game figcaption { margin-top: 4px; font-size: 10px; }
 .daily-meaning { text-align: center; margin: 14px auto 0; max-width: 64ch; color: var(--soft); text-wrap: balance; }
-.photo-credit { display: none; }
 .results-head, .word-text, .detail, .catalog, .topic-index, .home-features, .game, .editorial-tile { overflow-wrap: anywhere; }
 [id^="word-"], #query { scroll-margin-block: 16px; }
 .word-link:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
@@ -439,7 +461,7 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
   :root { --gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .masthead { min-height: 58px; }
+  :root { --masthead-size: 58px; }
   .brand { gap: 10px; }
   .brand img { width: 63px; }
   .brand span { font-size: 12px; }
@@ -471,16 +493,6 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
   .search-suggestions { max-height: min(345px, 46dvh); }
 }
 @media (max-width: 767px) {
-  .home-intro { grid-template-columns: minmax(0, 1fr) 32%; gap: 0 10px; padding-block: 26px 0; }
-  .hero-copy { display: contents; }
-  .hero-copy h1 { margin-bottom: 8px; font-size: clamp(25px, 8.15vw, 52px); line-height: 1.02; letter-spacing: -.02em; align-self: end; }
-  .hero-lead { margin: 0; align-self: start; font-size: 15px; line-height: 1.35; }
-  .hero-art { grid-area: 1 / 2 / 3; width: 100%; max-width: 180px; aspect-ratio: 1; }
-  .hero-photo { inset: 0; width: 100%; height: 100%; }
-  .hero-art figcaption { display: none; }
-  .photo-credit { display: block; font-size: 11px; }
-  .home-intro .search-area { grid-column: 1 / -1; max-width: none; }
-  .home-intro .search-area { margin-top: 22px; }
   .topic-index { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 20px 24px; gap: 14px 4px; }
   .topic-index a { gap: 5px; }
   .topic-index span { font-size: 14px; }
