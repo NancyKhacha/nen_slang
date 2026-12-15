@@ -57,7 +57,7 @@ test('a concept uses its own illustration and offers matching icon controls and 
   const share = html.match(/<section class="sharing"[\s\S]*?<\/section>/)?.[0];
   assert.ok(share, c.slug);
   assert.equal((share.match(/class="share-control"/g) || []).length, 5, c.slug);
-  assert.match(share, /aria-label="Поделиться в Telegram".*?aria-label="Поделиться ВКонтакте".*?aria-label="Скачать карточку PNG".*?aria-label="Скопировать ссылку".*?aria-label="Другие способы поделиться"/s);
+  assert.match(share, /aria-label="Поделиться в Telegram".*?aria-label="Поделиться ВКонтакте".*?aria-label="Скачать карточку PNG".*?aria-label="Скопировать ссылку".*?aria-label="Ещё способы поделиться ссылкой"/s);
   assert.match(share, /<details class="share-more">.*class="share-menu".*href="mailto:.*>По почте<.*>Посмотреть обложку</s);
   assert.doesNotMatch(html, /WhatsApp|wa\.me|share-jump/i);
   const related = html.match(/<section class="related"[\s\S]*?<\/section>/)?.[0] || '';

@@ -8,11 +8,18 @@ import {nameScore, normalize, keyboardLayout, isLiteralName, lookupQuery} from '
 import {topicLinks} from './phrasebook.mjs';
 
 const env = typeof process === 'undefined' ? {} : process.env;
+const pagesBase = typeof document === 'undefined' ? undefined : document.documentElement.dataset.pagesBase;
+const directoryRoutes = env.PAGES_BUILD === 'true' || pagesBase !== undefined;
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-export const base = (env.BASE_PATH || '').replace(/\/$/, '');
+export const base = (env.BASE_PATH ?? pagesBase ?? '').replace(/\/$/, '');
 export const href = path => base + path;
+export function pageHref(path) {
+ if (!directoryRoutes) return href(path);
+ const [pathname] = path.split(/[?#]/, 1);
+ return href(pathname.replace(/\/?$/, '/') + path.slice(pathname.length));
+}
 const origin = () => (env.PUBLIC_ORIGIN || (typeof location !== 'undefined' ? location.origin : 'https://nen-slang.vercel.app')).replace(/\/$/, '');
-const link = (path, text, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${esc(href(path))}">${text}</a>`;
+const link = (path, text, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${esc(pageHref(path))}">${text}</a>`;
 const shortCategory = {slang:'Сленг', people:'Типажи', trends:'Тренды', memes:'Мемы', aesthetics:'Эстетики', gestures:'Эмодзи и жесты', past:'В наше время…', cringe:'Уже кринж'};
 const browseOrder = ['slang', 'memes', 'trends', 'gestures', 'aesthetics', 'people', 'cringe', 'past'];
 const categoryHints = {
@@ -52,7 +59,7 @@ const logo = (width = 76) => `<img src="${href('/assets/logo.svg')}" width="${wi
 function siteNav(path) {
  const section = path.startsWith('/collections') ? '/collections' : path === '/category/past' ? '/category/past'
   : /^\/(?:catalog|term|category)(?:\/|$)/.test(path) ? '/catalog' : path;
- const item = (url, label, icon) => `<a href="${href(url)}"${section === url || (icon && url === '/catalog' && section === '/category/past') ? ` aria-current="${path === url ? 'page' : 'location'}"` : ''}>${icon || ''}<span>${text(label)}</span></a>`;
+ const item = (url, label, icon) => `<a href="${pageHref(url)}"${section === url || (icon && url === '/catalog' && section === '/category/past') ? ` aria-current="${path === url ? 'page' : 'location'}"` : ''}>${icon || ''}<span>${text(label)}</span></a>`;
  return `<header class="header"><div class="wrap masthead">
  <a class="brand" href="${href('/')}" aria-label="НЭН. ${encyclopedia}. На главную">${logo()}<span>Энциклопедия<br>молодёжной культуры</span></a>
  <nav class="nav" aria-label="Основная навигация">${item('/catalog', 'Поиск')}${item('/collections', 'Подборки')}${item('/category/past', 'В наше время…')}</nav>
@@ -67,11 +74,11 @@ export function layout(title, content, {
  path = '/', noindex = false, ogImage = projectImage, ogAlt = `${project} ${encyclopedia} НЭН`,
  ogTitle = `${title} · НЭН`, ogDescription = description, type = 'website',
 } = {}) {
- const canonical = origin() + href(path);
+ const canonical = origin() + pageHref(path);
  const fullTitle = `${title} · НЭН`;
  const shareImage = origin() + href(ogImage);
  return `<!doctype html>
-<html lang="ru" prefix="og: https://ogp.me/ns#"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ru" prefix="og: https://ogp.me/ns#"${directoryRoutes ? ` data-pages-base="${esc(base)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex || env.INDEXING_ENABLED !== 'true' ? 'noindex,follow' : 'index,follow'}">
 <link rel="canonical" href="${esc(canonical)}">
@@ -93,7 +100,7 @@ ${siteNav(path)}
 
 function searchForm(q = '', suggestions = false) {
  return `<div class="search-area"${suggestions ? ' data-suggest' : ''}>
- <form class="search global-search" action="${href('/catalog')}" role="search">
+ <form class="search global-search" action="${pageHref('/catalog')}" role="search">
   <label class="sr" for="query">Поиск по энциклопедии</label>
   <div class="search-field">${icons.search}<input id="query" type="search" name="q" value="${esc(q)}" maxlength="160" placeholder="Слово, мем или выражение" autocomplete="off" enterkeyhint="search"${suggestions ? ' aria-controls="search-suggestions"' : ''}>
    <button class="clear-query" type="button" aria-label="Очистить запрос" hidden>${icons.clear}</button></div>
@@ -105,7 +112,7 @@ function searchForm(q = '', suggestions = false) {
 
 export function card(c, heading = 'h3', category = '') {
  const tag = !category && sectionName(c);
- return `<article class="card"><a class="word-link" href="${href(termPath(c))}">
+ return `<article class="card"><a class="word-link" href="${pageHref(termPath(c))}">
   <div class="word-text">${tag ? `<p class="tag">${text(tag)}</p>` : ''}<${heading}>${text(c.title)}</${heading}>${teaser(c) ? `<p class="card-teaser" data-nosnippet>${text(teaser(c))}</p>` : ''}</div></a></article>`;
 }
 const grid = (cards, heading = 'h3', category = '') => `<div class="word-grid">${cards.map(c => card(c, heading, category)).join('')}</div>`;
@@ -132,7 +139,7 @@ function editorialTiles(items, heading = 'h3') {
   const ratio = cover.width / cover.height;
   const format = ratio >= 1.3 ? 'wide' : ratio <= .85 ? 'tall' : 'square';
   return `<article class="editorial-tile${collection ? ' collection' : ''} tile-${format}">${rule(true)}
-  <a class="tile-link" href="${href(url)}"><span class="tile-media">${coverImage({...cover, alt:''})}</span>
+  <a class="tile-link" href="${pageHref(url)}"><span class="tile-media">${coverImage({...cover, alt:''})}</span>
   ${tag ? `<span class="tag tile-tag">${text(tag)}</span>` : ''}<${heading} class="tile-title">${text(title)}</${heading}>
   ${lead ? `<p class="tile-lead"${collection ? '' : ' data-nosnippet'}>${text(lead)}</p>` : ''}
   ${count ? `<span class="caption tile-count">${count} ${plural(count)}</span>` : ''}</a></article>`;
@@ -165,7 +172,7 @@ export function dailyWord(db, date = new Date()) {
  const c = wordOfDay(currentPool(allConcepts(db), date), date);
  if (!c) return '';
  const cover = wordCollage(c);
- return `<a class="daily-word${cover ? ' daily-illustrated' : ''}" href="${href(termPath(c))}"><div><h3>${text(c.title)}</h3><p data-nosnippet>${text(teaser(c))}</p><span class="text-link">Что это значит ${icons.arrow}</span></div>${cover ? `<figure>${coverImage(cover)}${credit(cover)}</figure>` : ''}</a>`;
+ return `<a class="daily-word${cover ? ' daily-illustrated' : ''}" href="${pageHref(termPath(c))}"><div><h3>${text(c.title)}</h3><p data-nosnippet>${text(teaser(c))}</p><span class="text-link">Что это значит ${icons.arrow}</span></div>${cover ? `<figure>${coverImage(cover)}${credit(cover)}</figure>` : ''}</a>`;
 }
 function homeComparison(db) {
  const c = db.concepts.find(item => !item.hidden && item.slug === 'crush');
@@ -231,7 +238,7 @@ function resultPages(results, url, action, category, gallery) {
    params.set('page', i + 1);
    target = `${action}?${params}`;
   }
-  return `<a ${i + 1 === page ? 'aria-current="page"' : ''} aria-label="Страница ${i + 1}" href="${esc(href(target))}">${i + 1}</a>`;
+  return `<a ${i + 1 === page ? 'aria-current="page"' : ''} aria-label="Страница ${i + 1}" href="${esc(pageHref(target))}">${i + 1}</a>`;
  }).join('')}</nav>` : '';
  const visible = results.slice((page - 1) * pageSize, page * pageSize);
  const withArt = gallery ? visible.filter(wordCollage) : [];
@@ -300,7 +307,7 @@ function catalogSort(url) {
   params.delete('q');
   if (key === 'current') params.delete('sort');
   else params.set('sort', key);
-  return `<a${key === selected ? ' aria-current="true"' : ''} href="${href('/catalog')}${params.size ? '?' + esc(params.toString()) : ''}">${text(title)}</a>`;
+  return `<a${key === selected ? ' aria-current="true"' : ''} href="${pageHref('/catalog')}${params.size ? '?' + esc(params.toString()) : ''}">${text(title)}</a>`;
  }).join('')}</nav>`;
 }
 
@@ -340,7 +347,7 @@ export function termMetadata(c, imageVersion = '') {
 }
 
 function sharing(c) {
- const address = origin() + href(termPath(c));
+ const address = origin() + pageHref(termPath(c));
  const url = encodeURIComponent(address);
  const share = termShareCopy(c);
  const title = encodeURIComponent(share.title);
@@ -358,7 +365,7 @@ function sharing(c) {
   <a class="share-control" href="${png}" download="nen-${esc(c.slug)}.png" aria-label="Скачать карточку PNG" title="Скачать PNG">${icons.download}</a>
   <button class="share-control" type="button" aria-label="Скопировать ссылку" title="Скопировать ссылку" data-copy-share hidden>${icons.link}</button>
   <details class="share-more">
-   <summary class="share-control" aria-label="Другие способы поделиться" title="Другие способы поделиться">${icons.share}</summary>
+   <summary class="share-control" aria-label="Ещё способы поделиться ссылкой" title="Ещё способы поделиться ссылкой">${icons.share}</summary>
    <div class="share-menu">
     <a href="${esc(telegramUrl)}" target="_blank" rel="noopener noreferrer">Telegram</a>
     <a href="${esc(vkUrl)}" target="_blank" rel="noopener noreferrer">ВКонтакте</a>

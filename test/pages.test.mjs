@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {existsSync, readFileSync} from 'node:fs';
+import test from 'node:test';
+
+const dist = new URL('../dist/', import.meta.url);
+const path = (process.env.BASE_PATH || '').replace(/\/$/, '');
+const pagesOnly = {skip: process.env.PAGES_BUILD !== 'true'};
+const read = file => readFileSync(new URL(file, dist), 'utf8');
+
+test('GitHub Pages exposes directory URLs and keeps navigation, search and assets under the project path', pagesOnly, () => {
+ const home = read('index.html');
+ assert.ok(home.includes(`data-pages-base="${path}"`));
+ assert.ok(home.includes(`action="${path}/catalog/"`));
+ assert.ok(home.includes(`href="${path}/catalog/#query"`));
+ assert.ok(home.includes(`src="${path}/assets/static-app.js"`));
+ assert.ok(read('404.html').includes(`href="${path}/catalog/"`));
+ assert.ok(read('category/slang/index.html').includes(`href="${path}/category/slang/page/2/"`));
+ assert.ok(existsSync(new URL('category/slang/page/2/index.html', dist)));
+});
+
+test('GitHub Pages word URLs, share images and sitemap resolve on the published host', pagesOnly, () => {
+ const published = new URL(`${path}/`, process.env.PUBLIC_ORIGIN);
+ const html = read('term/shipperit/index.html');
+ const cardUrl = new URL('term/shipperit/', published).href;
+ assert.ok(html.includes(`<link rel="canonical" href="${cardUrl}">`));
+ assert.ok(html.includes(`property="og:url" content="${cardUrl}"`));
+ assert.ok(html.includes(`https://t.me/share/url?url=${encodeURIComponent(cardUrl)}`));
+ assert.ok(html.includes(`href="${path}/assets/og/shipperit.png" download`));
+ const expected = new URL('assets/og/shipperit.png', published);
+ const actual = new URL(html.match(/property="og:image" content="([^"]+)"/)[1]);
+ assert.equal(actual.origin + actual.pathname, expected.href);
+ assert.match(actual.searchParams.get('v'), /^[\da-f]{12}$/);
+ assert.ok(existsSync(new URL('assets/og/shipperit.png', dist)));
+ assert.ok(read('sitemap.xml').includes(`<loc>${cardUrl}</loc>`));
+ assert.match(html, /name="robots" content="noindex,follow"/);
+});

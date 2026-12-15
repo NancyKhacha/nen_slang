@@ -16,12 +16,14 @@ for (const c of data.concepts) {
  ids.add(c.id);
  slugs.add(c.slug);
 }
-process.env.PUBLIC_ORIGIN ||= process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'https://nen-slang.vercel.app';
-process.env.BASE_PATH = '';
+const pages = process.env.PAGES_BUILD === 'true';
+if (pages && !process.env.PUBLIC_ORIGIN) throw Error('Set PUBLIC_ORIGIN for GitHub Pages.');
+process.env.PUBLIC_ORIGIN ||= process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'http://127.0.0.1:4317';
+if (!pages) process.env.BASE_PATH = '';
 const indexing = process.env.INDEXING_ENABLED === 'true';
 const origin = process.env.PUBLIC_ORIGIN.replace(/\/$/, '');
 if (indexing && new URL(origin).hostname.endsWith('.vercel.app')) throw Error('Indexing requires the approved production PUBLIC_ORIGIN, not the demo.');
-const {home, catalog, catalogPageCount, detail, collectionsPage, about, layout, termImage, termMetadata} = await import('../src/views.mjs');
+const {home, catalog, catalogPageCount, detail, collectionsPage, about, layout, pageHref, termImage, termMetadata} = await import('../src/views.mjs');
 const {translatePage, privacyPage} = await import('../src/static-pages.mjs');
 
 // Render the complete snapshot before switching the directory served by the live preview.
@@ -37,8 +39,9 @@ function write(name, body) {
 }
 
 function page(path, body, indexable = true) {
- write(path === '/' ? 'index.html' : path.slice(1) + '.html', body);
- if (indexable) urls.push(path);
+ const file = path === '/' ? 'index.html' : path.slice(1) + (pages ? '/index.html' : '.html');
+ write(file, body);
+ if (indexable) urls.push(pageHref(path));
 }
 
 function listing(path, collection = '', category = '') {
@@ -60,7 +63,7 @@ try {
  page('/translate', translatePage(data), false);
  page('/privacy', privacyPage(), false);
  page('/random', layout('Случайное слово',
-  '<section class="wrap section"><h1>Выбираем слово…</h1><p role="status" id="random-status">Сейчас откроется случайная карточка.</p><noscript>Включите JavaScript или <a href="/catalog">откройте каталог</a>.</noscript></section>',
+  `<section class="wrap section"><h1>Выбираем слово…</h1><p role="status" id="random-status">Сейчас откроется случайная карточка.</p><noscript>Включите JavaScript или <a href="${pageHref('/catalog')}">откройте поиск</a>.</noscript></section>`,
   {path:'/random', noindex:true}), false);
  for (const t of data.taxonomy.categories) listing('/category/' + t.id, '', t.id);
  for (const t of data.taxonomy.collections) listing('/collections/' + t.id, t.id);
@@ -79,11 +82,11 @@ try {
   if (!target || !/^[a-z0-9-]+$/.test(r.slug)) throw Error('Invalid redirect');
   const meta = termMetadata(target, imageVersions.get(target.slug));
   page('/term/' + r.slug, layout(meta.title,
-   '<section class="wrap section"><h1>Карточка переехала</h1><a class="button" href="/term/' + r.target + '">Открыть карточку</a></section>',
+   `<section class="wrap section"><h1>Карточка переехала</h1><a class="button" href="${pageHref('/term/' + r.target)}">Открыть карточку</a></section>`,
    {...meta, noindex:true}), false);
  }
  write('404.html', layout('Страница не найдена',
-  '<section class="wrap section"><h1>Кажется, мы потеряли лор</h1><p>Такой страницы нет.</p><a class="button" href="/catalog">К поиску</a></section>', {noindex:true}));
+  `<section class="wrap section"><h1>Кажется, мы потеряли лор</h1><p>Такой страницы нет.</p><a class="button" href="${pageHref('/catalog')}">К поиску</a></section>`, {noindex:true}));
  for (const file of ['fonts.css', 'slang.css', 'logo.svg', 'static-app.js', 'static-phrasebook.js', 'fonts', 'dividers']) {
   cpSync(resolve(root, 'public', file), resolve(next, 'assets', file), {recursive:true});
  }
@@ -99,7 +102,7 @@ try {
  write('assets/catalog.json', JSON.stringify(data));
  write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   + urls.map(path => '<url><loc>' + origin + path + '</loc></url>').join('') + '</urlset>');
- write('robots.txt', 'User-agent: *\nAllow: /\n' + (indexing ? 'Sitemap: ' + origin + '/sitemap.xml\n' : ''));
+ write('robots.txt', 'User-agent: *\nAllow: /\n' + (indexing ? 'Sitemap: ' + new URL('sitemap.xml', origin + pageHref('/')) + '\n' : ''));
 
  if (existsSync(out)) renameSync(out, previous);
  try {

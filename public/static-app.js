@@ -1,9 +1,9 @@
-import {catalogResults, dailyWord, esc, href, plural, topicSuggestions} from './modules/views.mjs';
+import {base, catalogResults, dailyWord, esc, href, pageHref, plural, topicSuggestions} from './modules/views.mjs';
 import {allConcepts, search} from './modules/catalog-data.mjs';
 import {currentPool} from './modules/relevance.mjs';
 import {typeset} from './modules/editorial.mjs';
 
-const path = location.pathname.replace(/\/$/, '') || '/';
+const path = location.pathname.slice(base.length).replace(/\/$/, '') || '/';
 const readQuery = () => (new URL(location.href).searchParams.get('q') || '').trim().slice(0, 160);
 let pending;
 export function loadCatalog() {
@@ -74,7 +74,7 @@ function setupSuggestions(area) {
    const data = await loadCatalog();
    if (request !== revision || query !== input.value.trim() || document.activeElement !== input) return;
    const found = search(data, {q:query});
-   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${href('/term/' + c.slug)}">${esc(typeset(c.title))}</a></li>`).join('')}</ul><a class="all-results" href="${href('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) <span aria-hidden="true">→</span></a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
+   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${pageHref('/term/' + c.slug)}">${esc(typeset(c.title))}</a></li>`).join('')}</ul><a class="all-results" href="${pageHref('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) <span aria-hidden="true">→</span></a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
    status.textContent = found.length ? `Найдено ${found.length} ${plural(found.length)}. Используйте стрелки для перехода к подсказкам.` : 'Ничего не нашли.';
    box.hidden = false;
   } catch {
@@ -132,7 +132,7 @@ function setupCatalog() {
  const collection = path.startsWith('/collections/') ? path.split('/')[2] : '';
  const q = readQuery();
  if (q && (section || collection)) {
-  location.replace(`${href('/catalog')}?q=${encodeURIComponent(q)}`);
+  location.replace(`${pageHref('/catalog')}?q=${encodeURIComponent(q)}`);
   return;
  }
  if (!results) return;
@@ -149,7 +149,7 @@ function setupCatalog() {
    if (request !== revision) return;
    const oldCategory = url.searchParams.get('category');
    if (!url.searchParams.get('q') && data.taxonomy.categories.some(c => c.id === oldCategory)) {
-    url.pathname = href('/category/' + oldCategory);
+    url.pathname = pageHref('/category/' + oldCategory);
     url.searchParams.delete('category');
     location.replace(url);
     return;
@@ -177,7 +177,7 @@ function setupCatalog() {
  if (form) {
   function update(query) {
    const next = new URL(location.href);
-   next.pathname = href('/catalog');
+   next.pathname = pageHref('/catalog');
    if (query) next.searchParams.set('q', query);
    else next.searchParams.delete('q');
    next.searchParams.delete('page');
@@ -206,13 +206,13 @@ async function randomWord() {
  const pool = currentPool(allConcepts(data));
  const choices = pool.length > 1 ? pool.filter(c => c.slug !== current) : pool;
  if (!choices.length) throw new Error('Случайное слово пока недоступно.');
- const url = href('/term/' + choices[Math.floor(Math.random() * choices.length)].slug);
+ const url = pageHref('/term/' + choices[Math.floor(Math.random() * choices.length)].slug);
  if (path === '/random') location.replace(url);
  else location.assign(url);
 }
 
 document.addEventListener('click', async event => {
- const random = event.target.closest(`a[href="${href('/random')}"]`);
+ const random = event.target.closest(`a[href="${pageHref('/random')}"]`);
  if (random && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
   event.preventDefault();
   try { await randomWord(); }
