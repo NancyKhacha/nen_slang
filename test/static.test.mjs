@@ -196,3 +196,24 @@ test('phrasebook acceptance, personal phrasing, old expressions and negation',()
  for(const q of ['ты мне не нравишься','мне нравится пицца','я в тебя не влюблена'])assert.deepEqual(actual(q),[]);
  assert.equal(actual('весь кайф обломал')[0],'minus-vibe');
 });
+
+test('translator boots with its own code and public data and covers misunderstandings',()=>{
+ const html=readFileSync(resolve(root,'dist/translate.html'),'utf8');
+ assert.doesNotMatch(html,/<script[^>]+src=/);
+ const js=html.match(/<script type="module">([\s\S]+?)<\/script>/)[1];
+ assert.doesNotMatch(js,/\bimport\s*\(/);
+ const snapshot=JSON.parse(html.match(/<script type="application\/json" id="phrase-data">([\s\S]+?)<\/script>/)[1]);
+ assert.equal(snapshot.concepts.length,data.concepts.length);
+ for (const q of ['я тебя не понимаю','Я не понимаю тебя!','вообще не понял','Не выкупаю','Как сказать по-подростковому «я тебя не понимаю»?']){
+  const result=phraseMatches(snapshot,q);
+  assert.equal(result.reply.title,'Не выкупаю',q);
+  assert.equal(result.reply.variants[0][0],'Я тебя не выкупаю.');
+ }
+ assert.equal(phraseMatches(snapshot,'не понял шутки').reply.title,'Не выкупаю прикола');
+ assert.equal(phraseMatches(snapshot,'я тебя понимаю').reply,undefined);
+ for(const q of ['прости','прости меня','что ты делаешь'])assert.equal(phraseMatches(snapshot,q).items.length,0);
+ assert.equal(phraseMatches(snapshot,'бесит').items[0].card.slug,'agritsya');
+ assert.equal(phraseMatches(snapshot,'очень просто').items[0].card.slug,'izi');
+ assert.equal(phraseMatches(snapshot,'ты мне нравишься').items[0].card.slug,'crush');
+ assert.equal(phraseMatches(snapshot,'ты мне не нравишься').items.length,0);
+});

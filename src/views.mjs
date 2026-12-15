@@ -70,11 +70,15 @@ function siteNav(path) {
 
 export function layout(title, content, {
  description = `${title.replace(/[!?.…]$/, '')}. Слова, мемы и тренды в энциклопедии молодёжной культуры НЭН.`,
- path = '/', noindex = false, ogImage = projectImage, ogAlt = `${project} ${encyclopedia} НЭН`,
+ path = '/', inlineApp, noindex = false, ogImage = projectImage, ogAlt = `${project} ${encyclopedia} НЭН`,
  ogWidth = 1200, ogHeight = 630, ogSite = `${project} · НЭН`,
  ogTitle = `${title} · НЭН`, ogDescription = description, type = 'website',
 } = {}) {
  const canonical = origin() + pageHref(path);
+ const version = env.ASSET_VERSION ? '?v=' + env.ASSET_VERSION : '';
+ const appTag = inlineApp
+  ? `<script type="module">${inlineApp.replace(/<\/script/gi,'<\\/script')}</script>`
+  : `<script type="module" src="${href('/assets/static-app.js') + version}"></script>`;
  const fullTitle = `${title} · НЭН`;
  const shareImage = origin() + href(ogImage);
  return `<!doctype html>
@@ -87,7 +91,7 @@ export function layout(title, content, {
 <meta property="og:image" content="${esc(shareImage)}">${shareImage.startsWith('https:') ? `<meta property="og:image:secure_url" content="${esc(shareImage)}">` : ''}<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="${ogWidth}"><meta property="og:image:height" content="${ogHeight}"><meta property="og:image:alt" content="${esc(ogAlt)}">
 <meta name="twitter:card" content="${ogWidth === ogHeight ? 'summary' : 'summary_large_image'}"><meta name="twitter:title" content="${esc(ogTitle)}"><meta name="twitter:description" content="${esc(ogDescription)}"><meta name="twitter:image" content="${esc(shareImage)}"><meta name="twitter:image:alt" content="${esc(ogAlt)}">
 <link rel="icon" href="${href('/assets/logo.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${href('/assets/fonts.css')}">
-<link rel="stylesheet" href="${href('/assets/slang.css')}"><script type="module" src="${href('/assets/static-app.js')}"></script>
+<link rel="stylesheet" href="${href('/assets/slang.css') + version}">${appTag}
 </head><body><a class="skip" href="#main">К содержанию</a>
 ${siteNav(path)}
 <main id="main">${content}</main>

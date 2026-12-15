@@ -293,10 +293,29 @@ const searchArea = document.querySelector('[data-suggest]');
 if (searchArea) setupSuggestions(searchArea);
 if (path === '/catalog' || path.startsWith('/catalog/page/') || path.startsWith('/category/') || path.startsWith('/collections/')) setupCatalog();
 if (path === '/random') randomWord().catch(() => showError('Случайное слово не загрузилось. Откройте каталог.'));
-if (path === '/translate') loadCatalog().then(async data => {
- const {setupPhrasebook} = await import('./static-phrasebook.js');
+async function startPhrasebook() {
+ const snapshot=document.getElementById('phrase-data');
+ const {setupPhrasebook}=await import('./static-phrasebook.js');
+ // Older open copies of the page may not include the data yet.
+ const data=snapshot ? JSON.parse(snapshot.textContent) : await loadCatalog();
  setupPhrasebook(data);
-}).catch(() => showError('Не удалось загрузить список понятий.'));
+}
+if (path === '/translate') startPhrasebook().catch(error=>{
+ console.error('Ошибка запуска разговорника',error);
+ const form=document.querySelector('#phrasebook');
+ if(!form)return;
+ const notice=document.createElement('p');
+ notice.setAttribute('role','alert');
+ notice.textContent='Не удалось открыть разговорник. ';
+ const retry=document.createElement('button');
+ retry.type='button';
+ retry.className='button outline';
+ retry.textContent='Загрузить заново';
+ retry.onclick=()=>location.reload();
+ notice.append(retry);
+ form.replaceWith(notice);
+ document.querySelector('.phrase-samples').hidden=true;
+});
 
 const daySlot = document.querySelector('[data-daily-word]');
 if (daySlot) {

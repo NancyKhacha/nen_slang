@@ -1,7 +1,7 @@
 import {phraseMatches} from './modules/phrasebook.mjs';
 import {coverImage, credit, esc, pageHref} from './modules/views.mjs';
 import {termShareCopy, typeset} from './modules/editorial.mjs';
-import {wordCollage} from './modules/collages.mjs';
+import {wordCollage,themeCollage} from './modules/collages.mjs';
 
 const lines = {
  crush: [['Ты мой краш.', 'Прямо'], ['Кажется, у меня на тебя краш.', 'Осторожнее'], ['Я на тебя запала.', 'Привычный вариант']],
@@ -44,24 +44,26 @@ const lines = {
  'emoji-rose': [['Опять перенесли концерт 🥀', 'С театральной грустью']]
 };
 
-function result({card, kind}, query) {
- const cover=wordCollage(card);
- const url=pageHref('/term/'+card.slug);
- let variants=lines[card.slug] || (card.examples || []).slice(0,2).map(example=>[example,'Пример']);
- if(card.slug==='crush' && !/(тебя|ты|нравиш)/i.test(query)){
+function result({card, kind, reply}, query) {
+ const cover=reply?themeCollage(reply.art):wordCollage(card);
+ const url=card && pageHref('/term/'+card.slug);
+ const heading=reply?esc(reply.title):`<a href="${url}">${esc(typeset(card.title))}</a>`;
+ const lead=reply?.lead ?? termShareCopy(card).lead;
+ let variants=reply?.variants || lines[card.slug] || (card.examples || []).slice(0,2).map(example=>[example,'Пример']);
+ if(card?.slug==='crush' && !/(тебя|ты|нравиш)/i.test(query)){
   variants=[['У меня появился краш.', 'О своей симпатии'],['Кажется, это мой новый краш.', 'В разговоре с друзьями']];
  }
- return `<article class="phrase-answer" data-result-slug="${esc(card.slug)}">
+ return `<article class="phrase-answer" ${card?`data-result-slug="${esc(card.slug)}"`:'data-reply'}>
   <header><div><p class="eyebrow">${kind==='direct'?'Можно сказать':'Близко по смыслу'}</p>
-   <h2><a href="${url}">${esc(typeset(card.title))}</a></h2></div>
+   <h2>${heading}</h2></div>
    <figure>${coverImage({...cover,alt:''})}${credit(cover)}</figure></header>
-  <p>${esc(typeset(termShareCopy(card).lead))}</p>
-  ${card.warning?`<p>${esc(card.warning)}</p>`:''}
+  <p>${esc(typeset(lead))}</p>
+  ${card?.warning?`<p>${esc(card.warning)}</p>`:''}
   ${variants.map(([line,tone])=>`<div class="sample-line"><div><small>${esc(tone)}</small><p>${esc(line)}</p></div>
    <button type="button" aria-label="Скопировать фразу «${esc(line)}»" data-copy="${esc(line)}">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></svg>
    </button></div>`).join('')}
-  <a class="text-link" href="${url}">Подробнее о выражении →</a></article>`;
+  ${url?`<a class="text-link" href="${url}">Подробнее о выражении →</a>`:''}</article>`;
 }
 
 export function setupPhrasebook(data){
@@ -75,8 +77,8 @@ export function setupPhrasebook(data){
   clear.hidden=!input.value;
   samples.hidden=!!query;
   if(!query){out.replaceChildren(); return;}
-  const {items,message,links}=phraseMatches(data,query);
-  out.innerHTML=items.length?items.map(item=>result(item,query)).join(''):
+  const {items,message,links,reply}=phraseMatches(data,query);
+  out.innerHTML=reply?result({reply,kind:'direct'},query):items.length?items.map(item=>result(item,query)).join(''):
    `<div class="phrase-empty"><p>${esc(message)}</p>
     ${links.map(link=>`<a href="${pageHref(link.url)}">${esc(link.title)}</a>`).join('')}</div>`;
   out.insertAdjacentHTML('beforeend','<button type="button" class="button outline" data-again>Другая фраза</button>');
@@ -119,6 +121,8 @@ export function setupPhrasebook(data){
  });
  input.value=input.value || (new URL(location.href).searchParams.get('q')||'').slice(0,160);
  show();
+ // Chromium can restore form values just after pageshow without firing input.
+ window.addEventListener('pageshow',()=>setTimeout(show,0));
  form.querySelector('button[type="submit"]').disabled=false;
  samples.querySelectorAll('button').forEach(button=>button.disabled=false);
 }

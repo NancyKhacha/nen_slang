@@ -1,6 +1,7 @@
 import {readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, mkdtempSync, renameSync, existsSync} from 'node:fs';
 import {resolve, dirname, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {build as bundle} from 'esbuild';
 import {createHash} from 'node:crypto';
 import {shareCardRenderer} from './share-card.mjs';
 import {publicCatalog} from '../src/public-catalog.mjs';
@@ -56,12 +57,30 @@ function listing(path, collection = '', category = '') {
 }
 
 try {
+ mkdirSync(resolve(next, 'assets/modules'), {recursive:true});
+ for (const file of ['views.mjs', 'game.mjs', 'battle.mjs', 'collages.mjs', 'word-collages.mjs', 'editorial.mjs', 'word-previews.mjs', 'catalog-data.mjs', 'search.mjs', 'taxonomy.mjs', 'relevance.mjs', 'phrasebook.mjs', 'illustrations.mjs', 'share-icons.mjs']) {
+  cpSync(resolve(root, 'src', file), resolve(next, 'assets/modules', file));
+ }
+ // Keep the old module URLs available to already open tabs. New pages load one
+ // browser bundle, so a cached module can never mix with a different release.
+ for (const file of ['static-app.js','static-phrasebook.js']) {
+  cpSync(resolve(root,'public',file),resolve(next,'assets',file));
+ }
+ const {outputFiles} = await bundle({
+  entryPoints:[resolve(next,'assets/static-app.js')], bundle:true, write:false,
+  format:'esm', target:'es2020', charset:'utf8', minify:true
+ });
+ const app = outputFiles[0].text;
+ write('assets/static-app.js', app);
+ process.env.ASSET_VERSION = createHash('sha256').update(app)
+  .update(readFileSync(resolve(root,'public/slang.css'))).digest('hex').slice(0,12);
+
  page('/', home(data));
  listing('/catalog');
  page('/collections', collectionsPage(data));
  page('/play', playPage(), false);
  page('/about', about());
- page('/translate', translatePage(data), false);
+ page('/translate', translatePage(data, app), false);
  page('/privacy', privacyPage(), false);
  page('/random', layout('Случайное слово',
   `<section class="wrap section"><h1>Выбираем слово…</h1><p role="status" id="random-status">Сейчас откроется случайная карточка.</p><noscript>Включите JavaScript или <a href="${pageHref('/catalog')}">откройте поиск</a>.</noscript></section>`,
@@ -89,12 +108,8 @@ try {
  }
  write('404.html', layout('Страница не найдена',
   `<section class="wrap section"><h1>Кажется, мы потеряли лор</h1><p>Такой страницы нет.</p><a class="button" href="${pageHref('/catalog')}">К поиску</a></section>`, {noindex:true}));
- for (const file of ['fonts.css', 'slang.css', 'logo.svg', 'static-app.js', 'static-phrasebook.js', 'fonts', 'dividers']) {
+ for (const file of ['fonts.css', 'slang.css', 'logo.svg', 'fonts', 'dividers']) {
   cpSync(resolve(root, 'public', file), resolve(next, 'assets', file), {recursive:true});
- }
- mkdirSync(resolve(next, 'assets/modules'), {recursive:true});
- for (const file of ['views.mjs', 'game.mjs', 'battle.mjs', 'collages.mjs', 'word-collages.mjs', 'editorial.mjs', 'word-previews.mjs', 'catalog-data.mjs', 'search.mjs', 'taxonomy.mjs', 'relevance.mjs', 'phrasebook.mjs', 'illustrations.mjs', 'share-icons.mjs']) {
-  cpSync(resolve(root, 'src', file), resolve(next, 'assets/modules', file));
  }
  for (const folder of ['collages', 'editorial', 'memes']) {
   cpSync(resolve(root, 'public/images', folder), resolve(next, 'assets/images', folder), {recursive:true});

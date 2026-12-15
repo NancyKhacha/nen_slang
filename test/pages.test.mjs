@@ -12,7 +12,12 @@ test('GitHub Pages exposes directory URLs and keeps navigation, search and asset
  assert.ok(home.includes(`data-pages-base="${path}"`));
  assert.ok(home.includes(`action="${path}/catalog/"`));
  assert.ok(home.includes(`href="${path}/catalog/#query"`));
- assert.ok(home.includes(`src="${path}/assets/static-app.js"`));
+ const app = home.match(/<script type="module" src="([^"]+)"/)[1];
+ assert.equal(app.split('?')[0],path+'/assets/static-app.js');
+ assert.match(app,/\?v=[0-9a-f]{12}$/);
+ const translator=read('translate/index.html');
+ assert.match(translator,/id="phrase-data"/);
+ assert.doesNotMatch(translator,/<script[^>]+src=/);
  assert.ok(read('404.html').includes(`href="${path}/catalog/"`));
  assert.ok(read('category/slang/index.html').includes(`href="${path}/category/slang/page/2/"`));
  assert.ok(existsSync(new URL('category/slang/page/2/index.html', dist)));
