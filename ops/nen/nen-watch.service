@@ -5,15 +5,18 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-DynamicUser=yes
+User=nen-agent
+Group=nen-agent
 StateDirectory=nen-watch
 StateDirectoryMode=0750
 WorkingDirectory=/opt/nen-slang
 Environment=WATCH_DIR=/var/lib/nen-watch
-ExecStart=/usr/bin/python3 -B ops/nen/watch.py
+EnvironmentFile=-/etc/nen-slang/agent.env
+ReadWritePaths=-/srv/nen-slang
+ExecStart=/usr/bin/python3 -B ops/nen/daily.py
 ProtectSystem=strict
 ProtectHome=yes
 NoNewPrivileges=yes
 PrivateTmp=yes
-UMask=0027
-TimeoutStartSec=5min
+UMask=0022
+TimeoutStartSec=2h

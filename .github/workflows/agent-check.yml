@@ -1,0 +1,33 @@
+name: НЭН · Проверка агента без API
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ops/nen/**'
+      - '.github/workflows/agent-check.yml'
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --include=dev
+      - name: Validate Linux units, commands and schedule
+        run: |
+          sh -n ops/nen/install.sh
+          sh -n ops/nen/control.sh
+          systemd-analyze calendar '*-*-* 09:00:00 Europe/Moscow'
+          systemd-analyze verify ops/nen/nen-watch.service ops/nen/nen-watch.timer
+          python3 -m unittest discover -s ops/nen
+          python3 ops/nen/daily.py status
+      - run: npm run agent:smoke

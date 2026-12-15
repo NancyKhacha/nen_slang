@@ -2,6 +2,8 @@
 
 **Запускать статическую версию из main.** Пример адреса ниже — `https://n-e-n.ru/slang/`. Финальный путь выбирает команда НЭН. GitHub Pages остаётся демонстрационным стендом. Домен НЭН, DNS и CMS этим репозиторием не меняются.
 
+**Для автономного выпуска воспользуйтесь [инструкцией по установке ИИ-агента](AGENT.md).** В таком режиме за выпуск отвечает агент. Не направляйте в тот же каталог второй процесс публикации.
+
 | Задача | Куда смотреть |
 |---|---|
 | Развернуть сайт, запустить ежедневную проверку и принять выпуск | Этот документ |
@@ -51,7 +53,7 @@ location ^~ /slang/ {
 
 ## Ежедневная проверка в 09:00 по Москве
 
-Выбрать **один** вариант. Не добавлять задание на компьютере сотрудника. Сборщик не меняет страницы на основании заголовков. Для полного выпуска подключить этапы проверки, генерации и публикации из [контракта исполнителя](SLANG-WATCH.md#контракт-для-будущего-исполнителя-нэн).
+Выбрать **один** вариант. Не добавлять задание на компьютере сотрудника. Сборщик не меняет страницы на основании заголовков. Для полного выпуска включить режимы [агента](AGENT.md).
 
 ### До переноса · GitHub Actions
 
@@ -69,15 +71,17 @@ python3 -B -m unittest discover -s ops/nen
 install -m 0644 ops/nen/nen-watch.service ops/nen/nen-watch.timer /etc/systemd/system/
 systemctl daemon-reload
 systemd-analyze calendar '*-*-* 09:00:00 Europe/Moscow'
-install -d -m 0750 /var/lib/private/nen-watch
-install -m 0640 /tmp/nen-slang-report/state.json /var/lib/private/nen-watch/state.json
+id nen-agent >/dev/null 2>&1 || useradd --system --user-group --home-dir /var/lib/nen-watch --shell /usr/sbin/nologin nen-agent
+install -d -o nen-agent -g nen-agent -m 0750 /var/lib/nen-watch
+install -o nen-agent -g nen-agent -m 0640 /tmp/nen-slang-report/state.json /var/lib/nen-watch/state.json
+install -o nen-agent -g nen-agent -m 0640 /tmp/nen-slang-report/report-*.json /var/lib/nen-watch/
 systemctl start nen-watch.service
 journalctl -u nen-watch.service -n 20
 systemctl enable --now nen-watch.timer
 systemctl list-timers nen-watch.timer
 ```
 
-Служба использует DynamicUser и StateDirectory. После запуска постоянные файлы доступны администратору через `/var/lib/nen-watch/`. Писать туда может служба. Не размещать отчёты под корнем сайта. Для передачи в редакцию настроить отдельный импорт отчётов и ротацию обработанных файлов. На другой платформе использовать ровно один аналогичный планировщик в зоне Europe/Moscow и команду `WATCH_DIR=/постоянный/путь python3 ops/nen/watch.py`. Предусмотреть блокировку параллельных запусков и уведомление ответственного при ненулевом коде. При возврате на GitHub сначала выключить таймер командой `systemctl disable --now nen-watch.timer`, дождаться завершения службы, затем убрать переменную. Сверить пересечение источников с журналом редакции.
+Служба использует выделенную учётную запись nen-agent и StateDirectory. После запуска постоянные файлы доступны администратору через `/var/lib/nen-watch/`. Писать туда может служба. Не размещать отчёты под корнем сайта. Для передачи в редакцию настроить отдельный импорт отчётов и ротацию обработанных файлов. На другой платформе использовать ровно один аналогичный планировщик в зоне Europe/Moscow и команду `WATCH_DIR=/постоянный/путь python3 ops/nen/daily.py`. Предусмотреть блокировку параллельных запусков и уведомление ответственного при ненулевом коде. При возврате на GitHub сначала выключить таймер командой `systemctl disable --now nen-watch.timer`, дождаться завершения службы, затем убрать переменную. Сверить пересечение источников с журналом редакции.
 
 ## Приёмка
 
