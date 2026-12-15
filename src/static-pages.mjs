@@ -13,7 +13,7 @@ export function translatePage() {
   <p>Напишите фразу своими словами. Подберём выражение и покажем, как оно звучит в разговоре.</p>
   <form class="search" id="phrasebook" role="search">
    <div class="search-field">
-    <input id="query" type="search" maxlength="160" autocomplete="off" enterkeyhint="search" placeholder="Введите фразу" aria-label="Слово или фраза">
+    <input id="query" type="search" maxlength="160" enterkeyhint="search" placeholder="Введите фразу" aria-label="Слово или фраза">
     <button class="clear-query" type="button" aria-label="Очистить" hidden>${icons.clear}</button>
     <button class="search-submit" type="submit" disabled aria-label="Подобрать выражение">${icons.search}</button>
    </div>
