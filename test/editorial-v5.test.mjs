@@ -69,14 +69,16 @@ test('one search action, compact navigation and matching editorial phrases', () 
  }
 });
 
-test('the cover stands on its own before search and discovery', () => {
+test('the home search follows the parent guide in the same column, ahead of discovery', () => {
  const home = read('dist/index.html');
  const hero = home.match(/<section class="home-intro">[\s\S]*?<\/section>/)[0];
  assert.match(hero, /<h1>Мам, ты /);
  assert.match(hero, /Помогаем родителям лучше понимать своих детей/);
  assert.match(hero, /подростковый сленг, мемы\sи\sтренды на\sпримерах/);
  assert.match(hero, /class="hero-photo"[^>]*fetchpriority="high"/);
- assert.doesNotMatch(hero, /<form|<nav|data-daily-word|Что новенького/);
+ assert.doesNotMatch(hero, /<nav|data-daily-word|Что новенького/);
+ assert.equal((home.match(/id="query"/g) || []).length, 1);
+ assert.match(hero, /class="hero-lead">[^<]+<\/p>\s*<div class="search-area" data-suggest>\s*<form class="search global-search"[\s\S]*<figure class="hero-art">/);
  const order = [hero, 'class="search global-search"', 'class="wrap topic-index"', 'data-daily-word', 'Что новенького'];
  const positions = order.map(part=>home.indexOf(part));
  assert.ok(positions.every((p,i)=>p>=0 && (!i || p>positions[i-1])));

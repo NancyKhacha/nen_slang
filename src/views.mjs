@@ -246,10 +246,10 @@ export function home(db) {
  <section class="home-intro"><div class="hero-copy">
   <h1>Мам, ты <span>не&nbsp;выкупаешь!</span></h1>
   <p class="hero-lead">${text('Помогаем родителям лучше понимать своих детей. Объясняем подростковый сленг, мемы и тренды на примерах.')}</p>
+  ${searchForm('', true)}
  </div><figure class="hero-art">
   ${image(portrait.path, {className:'hero-photo', alt:'Девушка в пиксельных очках', width:1460, height:1095, priority:true})}
  </figure></section>
- <div class="wrap home-search">${searchForm('', true)}</div>
  ${sectionNav(true)}
  <div class="wrap home-features" data-daily-word="${date.toISOString().slice(0, 10)}">${dailyWord(db, date)}</div>
  ${fresh.length ? `<section class="wrap home-section">${rule()}<h2 class="section-head">Что новенького?</h2>${wordTiles(fresh, 'h3')}<p class="section-end">${sectionLink('/catalog#query', 'Поиск по энциклопедии')}</p></section>` : ''}

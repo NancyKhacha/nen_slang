@@ -107,8 +107,7 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 }
 .hero-art { grid-column: 2; grid-row: 1; background: #ffacc6; }
 .hero-photo { width: 100%; aspect-ratio: 1.1; object-fit: cover; }
-.home-search { margin-block: var(--home-gap); }
-.home-search .search-area { max-width: 740px; margin-inline: auto; }
+.hero-copy .search-area { margin-top: var(--home-gap); max-width: 740px; }
 .photo-credit { font-size: 11px; }
 @media (max-width: 900px) {
   :root { --home-gap: 32px; }
@@ -117,6 +116,7 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
   .hero-photo { aspect-ratio: 4 / 3; }
   .hero-copy { padding-block: 0; padding-inline: var(--gutter); }
   .hero-copy h1 { font-size: min(12.5vw, 84px); }
+  .hero-copy .search-area { margin-inline: auto; }
   .hero-lead { font-size: clamp(18px, 4.7vw, 24px); max-width: 46ch; }
 }
 @media (max-width: 560px) {
