@@ -1,4 +1,5 @@
-import {base, catalogResults, dailyWord, esc, href, pageHref, plural, topicSuggestions} from './modules/views.mjs';
+import {wordCollage} from './modules/collages.mjs';
+import {base, catalogResults, coverImage, dailyWord, esc, href, pageHref, plural, topicSuggestions} from './modules/views.mjs';
 import {allConcepts, search} from './modules/catalog-data.mjs';
 import {currentPool} from './modules/relevance.mjs';
 import {typeset, termShareCopy} from './modules/editorial.mjs';
@@ -74,7 +75,7 @@ function setupSuggestions(area) {
    const data = await loadCatalog();
    if (request !== revision || query !== input.value.trim() || document.activeElement !== input) return;
    const found = search(data, {q:query});
-   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${pageHref('/term/' + c.slug)}"><strong>${esc(typeset(c.title))}</strong><small>${esc(typeset(termShareCopy(c).lead))}</small></a></li>`).join('')}</ul><a class="all-results" href="${pageHref('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) <span aria-hidden="true">→</span></a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
+   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${pageHref('/term/' + c.slug)}">${coverImage({...wordCollage(c), alt:''})}<strong>${esc(typeset(c.title))}</strong><small>${esc(typeset(termShareCopy(c).lead))}</small></a></li>`).join('')}</ul><a class="all-results" href="${pageHref('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) <span aria-hidden="true">→</span></a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
    status.textContent = found.length ? `Найдено ${found.length} ${plural(found.length)}. Используйте стрелки для перехода к подсказкам.` : 'Ничего не нашли.';
    box.hidden = false;
   } catch {
@@ -155,6 +156,10 @@ function setupCatalog() {
     return;
    }
    results.innerHTML = catalogResults(data, url, collection, section);
+   if (!initial && matchMedia('(max-width: 767px)').matches) {
+    const target = tools && !tools.hidden ? tools : results;
+    if (target.getBoundingClientRect().top < 0) target.scrollIntoView({block:'start'});
+   }
    if (initial) results.hidden = false;
    if (initial && url.hash.startsWith('#word-')) document.getElementById(url.hash.slice(1))?.scrollIntoView();
    const sort = url.searchParams.get('sort') || 'current';
@@ -318,8 +323,14 @@ if (path === '/play') {
 const queryField = document.querySelector('#query');
 if (queryField) {
  const bringIntoView = () => {
-  const keyboard = window.visualViewport && window.innerHeight - window.visualViewport.height > 100;
-  document.body.classList.toggle('keyboard-visible', keyboard && document.activeElement === queryField);
+  const viewport = window.visualViewport;
+  const keyboard = viewport && window.innerHeight - viewport.height > 100 && viewport.scale === 1;
+  document.body.classList.toggle('keyboard-visible', !!keyboard && document.activeElement === queryField);
+  if (queryField.closest('.catalog-controls') && matchMedia('(max-width: 767px)').matches) {
+   const offset = keyboard ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0;
+   queryField.closest('.search-area').style.setProperty('--keyboard-offset', offset + 'px');
+   return;
+  }
   if (matchMedia('(max-width: 900px)').matches && document.activeElement === queryField) {
    queryField.scrollIntoView({block:'start'});
   }
@@ -327,6 +338,7 @@ if (queryField) {
  queryField.addEventListener('focus', bringIntoView);
  queryField.addEventListener('blur', () => document.body.classList.remove('keyboard-visible'));
  window.visualViewport?.addEventListener('resize', bringIntoView);
+ if (queryField.closest('.catalog-controls')) window.visualViewport?.addEventListener('scroll', bringIntoView);
  if (path === '/catalog') {
   document.querySelector('.mobile-nav a[aria-current]')?.addEventListener('click', event => {
    event.preventDefault();

@@ -1,15 +1,5 @@
 import {illustrations} from './illustrations.mjs';
-import {categories} from './taxonomy.mjs';
-import {collageGroups} from './word-collages.mjs';
-
-const wordCollages = new Set([
- 'emoji-eyes', 'emoji-cry', 'emoji-moai', 'emoji-rose', 'emoji-cap',
- 'emoji-moon', 'emoji-nails', 'emoji-shy', 'emoji-melting', 'emoji-chair', 'emoji-flag',
- 'emoji-surprise', 'emoji-clown', 'emoji-sparkles', 'emoji-upside', 'emoji-pleading', 'emoji-standing',
- 'emoji-thumb', 'keyboard-smash', 'minus-vibe', 'crush', 'fomo', 'brainrot',
-]);
-const coverBySlug = new Map(Object.entries(collageGroups).flatMap(([cover, slugs]) => slugs.map(slug => [slug, cover])));
-const relatedArticles = {trevozhnik:'anxiety-bag', zumer:'micro-retirement'};
+import {wordArt, existingCovers, editorialSlugs} from './word-collages.mjs';
 
 const meme = (file, width, height, alt, credit = 'Иллюстрация мема · Wikimedia Commons') =>
  ({path:'images/memes/' + file, width, height, alt, credit});
@@ -22,15 +12,7 @@ const namedMemes = {
 };
 export const hasMemeExample = word => Object.hasOwn(namedMemes, word.slug);
 
-const motif = {
- 'emoji-skull': {id:'emoji-skull', width:840, height:630},
- shipperit: {id:'shipperit', width:840, height:630, alt:'Две фотографии персонажей соединены бумажным сердцем'},
- 'emoji-heart': {id:'relationships'},
- facepalm: {id:'cringe'},
- cringe: {id:'cringe'},
- redflag: {id:'emoji-flag'},
- aura: {id:'aura'},
-};
+export const memeExample = word => hasMemeExample(word) ? namedMemes[word.slug] : undefined;
 
 export const projectCollage = {...illustrations.editorial.lor, width:1460, height:1095};
 
@@ -38,16 +20,17 @@ export function themeCollage(id) {
  return {path:'images/collages/' + id + '.webp', width:540, height:540};
 }
 
-export function wordCollage(word) {
- const slug = word.slug;
+export function wordCollage({slug}) {
  if (!slug) return;
- if (hasMemeExample(word)) return namedMemes[slug];
- if (motif[slug]) return {...themeCollage(motif[slug].id), ...motif[slug]};
- if (wordCollages.has(slug)) return themeCollage(slug);
- const cover = coverBySlug.get(slug);
- if (cover) return themeCollage(cover);
- const original = illustrations.editorial[relatedArticles[slug] || slug];
- if (original) return {...original, width:1460, height:1095};
- const category = word.categories?.[0];
- return themeCollage(categories.some(({id}) => id === category) ? category : 'slang');
+ if (Object.hasOwn(wordArt, slug)) {
+  return {path:'images/collages/words/' + slug + '.webp', width:352, height:352, alt:wordArt[slug]};
+ }
+ if (editorialSlugs.has(slug)) return {...illustrations.editorial[slug], width:1460, height:1095};
+ if (Object.hasOwn(existingCovers, slug)) {
+  const cover = themeCollage(existingCovers[slug]);
+  if (slug === 'emoji-skull' || slug === 'shipperit') Object.assign(cover, {width:840, height:630});
+  if (slug === 'shipperit') cover.alt = 'Две фотографии персонажей соединены бумажным сердцем';
+  return cover;
+ }
+ throw new Error('Нет коллажа для ' + slug);
 }

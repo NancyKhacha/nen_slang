@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {card, esc, teaser} from '../src/views.mjs';
 import {typeset} from '../src/editorial.mjs';
-import {themeCollage, wordCollage} from '../src/collages.mjs';
-import {collageGroups} from '../src/word-collages.mjs';
+import {themeCollage, wordCollage, memeExample} from '../src/collages.mjs';
+import {wordArt, existingCovers, editorialSlugs} from '../src/word-collages.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, root));
@@ -52,7 +52,9 @@ test('featured collections occupy all three editorial columns in the intended or
 
 test('every concept has an existing collage and offers matching icon controls and sharing menu', () => {
  const slugs = new Set(d.concepts.map(c => c.slug));
- const mapped = Object.values(collageGroups).flat();
+ const mapped = [...Object.keys(wordArt), ...Object.keys(existingCovers), ...editorialSlugs];
+ const images = new Set(), previews = new Set();
+ assert.deepEqual(new Set(mapped), slugs);
  assert.equal(new Set(mapped).size, mapped.length);
  assert.ok(mapped.every(slug => slugs.has(slug)));
 
@@ -60,7 +62,14 @@ test('every concept has an existing collage and offers matching icon controls an
   const html = read(`dist/term/${c.slug}.html`).toString();
   const art = wordCollage(c);
   assert.ok(art, c.slug);
-  assert.ok(read(`dist/assets/${art.path}`).length > 1024, c.slug);
+  const bytes = read(`dist/assets/${art.path}`);
+  assert.ok(bytes.length > 1024, c.slug);
+  assert.ok(card(c).includes('/assets/' + art.path), c.slug);
+  for (const [set, file] of [[images, bytes], [previews, read(`dist/assets/og/${c.slug}.png`)]]) {
+   const hash = createHash('sha256').update(file).digest('hex');
+   assert.ok(!set.has(hash), 'Duplicate artwork for ' + c.slug);
+   set.add(hash);
+  }
   const figure = html.match(/<figure class="detail-art[^\"]*">[\s\S]*?<\/figure>/);
   assert.ok(figure?.[0].includes(art.path), c.slug);
   if (art.credit) assert.ok(figure[0].includes(esc(typeset(art.credit))), c.slug);
@@ -81,14 +90,17 @@ test('every concept has an existing collage and offers matching icon controls an
  const shipperit = read('dist/term/shipperit.html').toString();
  assert.ok(shipperit.includes('/assets/images/collages/shipperit.webp'));
  const investment = read('dist/term/investitsiya-v-lor.html').toString();
- assert.match(investment, /<figure class="detail-art">[\s\S]*?\/assets\/images\/editorial\/glossary-0\.jpg[\s\S]*?Roman Samborskyi \| Shutterstock \| Fotodom<\/figcaption><\/figure>/);
+ assert.ok(investment.includes('/assets/images/collages/words/investitsiya-v-lor.webp'));
 });
 
 test('the meme section links to illustrated cards without repeating its category tag', () => {
  const listing = read('dist/category/memes.html').toString();
  for (const slug of ['tralalero','ballerina-cappuccina','bombardiro','lirili-larila','six-seven']) {
   const word = d.concepts.find(c => c.slug === slug), art = wordCollage(word);
-  assert.ok(art.path.startsWith('images/memes/'));
+  assert.ok(art.path.startsWith('images/collages/'));
+  const detail = read('dist/term/' + slug + '.html').toString();
+  assert.ok(detail.includes(memeExample(word).path), slug);
+  assert.ok(detail.includes(esc(typeset(memeExample(word).credit))), slug);
   assert.ok(listing.includes(art.path), slug);
   assert.ok(listing.includes('/term/' + slug), slug);
  }

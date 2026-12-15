@@ -148,10 +148,10 @@ test('mobile navigation and five unique playable editorial questions', () => {
  }
 });
 
-test('results give short explanations and omit duplicate illustrations', () => {
+test('every result has a short explanation and its own illustration', () => {
  const html = catalog(data, new URL('https://example.test/catalog?q=лор')).split('id="catalog-results"')[1].split('</main>')[0];
  const covers = [...html.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
- assert.ok(covers.length);
+ assert.equal(covers.length, search(data, {q:'лор'}).length);
  assert.equal(new Set(covers).size, covers.length);
  for (const c of search(data, {q:'лор'})) {
   assert.ok(html.includes('id="word-' + c.slug + '"'));

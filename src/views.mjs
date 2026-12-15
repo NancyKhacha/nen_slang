@@ -1,4 +1,4 @@
-import {hasMemeExample, projectCollage, themeCollage, wordCollage} from './collages.mjs';
+import {hasMemeExample, memeExample, projectCollage, themeCollage, wordCollage} from './collages.mjs';
 import {categoriesCopy, collectionMetadata, encyclopedia, project, termSearchCopy, termShareCopy, typeset} from './editorial.mjs';
 import {telegram, vk} from './share-icons.mjs';
 import {isHistorical, isCurrent, currentPool, freshConcepts, sortCatalog, publicSource} from './relevance.mjs';
@@ -107,20 +107,20 @@ function searchForm(q = '', suggestions = false) {
  </div>`;
 }
 
-export function card(c, heading = 'h3', category = '', searching = false, cover = wordCollage(c)) {
+const addedDate = new Intl.DateTimeFormat('ru-RU', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
+
+export function card(c, heading = 'h3', category = '', searching = false) {
  const lead = searching ? termShareCopy(c).lead : teaser(c);
  const tag = !category && sectionName(c);
- return `<article class="card" id="word-${c.slug}"><a class="word-link" href="${pageHref(termPath(c))}">
-  <div class="word-text">${tag ? `<p class="tag">${text(tag)}</p>` : ''}<${heading}>${text(c.title)}</${heading}>${lead ? `<p class="card-teaser" data-nosnippet>${text(lead)}</p>` : ''}</div>${cover ? coverImage({...cover, alt:''}) : ''}</a></article>`;
+ const date = c.addedAt && new Date(c.addedAt);
+ return `<article class="card" id="word-${c.slug}">${rule(true)}<a class="word-link" href="${pageHref(termPath(c))}">
+  <div class="word-text">${tag ? `<p class="tag">#${text(tag.toLowerCase())}</p>` : ''}<${heading}>${text(c.title)}</${heading}>
+  ${lead ? `<p class="card-teaser" data-nosnippet>${text(lead)}</p>` : ''}
+  ${date && Number.isFinite(date.getTime()) ? `<time datetime="${esc(c.addedAt)}">${text(addedDate.format(date).replace(/ г\.$/, ''))}</time>` : ''}</div>
+  ${coverImage({...wordCollage(c), alt:''})}</a></article>`;
 }
 function grid(cards, heading, category, searching) {
- const used = new Set();
- return `<div class="word-grid">${cards.map(c => {
-  const cover = wordCollage(c);
-  const show = !used.has(cover.path);
-  used.add(cover.path);
-  return card(c, heading, category, searching, show ? cover : null);
- }).join('')}</div>`;
+ return `<div class="word-grid">${cards.map(c => card(c, heading, category, searching)).join('')}</div>`;
 }
 function sectionNav(compact = false) {
  const entries = browseOrder.map(id => {
@@ -443,6 +443,7 @@ export function detail(db, c, imageVersion = '') {
  const topic = c.topics.map(id => collections.find(item => item.id === id)).find(Boolean);
  const meta = termMetadata(c, imageVersion);
  const cover = wordCollage(c);
+ const exampleArt = memeExample(c);
  const titleForms = [normalize(c.title), normalize(c.title.replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\ufe0e\ufe0f\u200d]+\s*/u, ''))];
  const aliases = [...new Set(c.aliases || [])].filter(alias => {
   const value = normalize(alias);
@@ -458,6 +459,7 @@ export function detail(db, c, imageVersion = '') {
  </header>
  ${c.examples?.length ? `<section class="example-section"><h2>Как это звучит</h2>${c.examples.map(x => `<blockquote class="example" data-nosnippet>${text(c.exampleKind === 'illustrative' ? x.replace(/^[«“"]|[»”"]$/g, '') : x)}</blockquote>`).join('')}</section>` : ''}
  <figure class="detail-art${cover.height > cover.width ? ' detail-art-tall' : ''}">${image(cover.path, {width:cover.width, height:cover.height, alt:cover.alt || '', priority:true})}${credit(cover)}</figure>
+ ${exampleArt ? `<details class="meme-example"><summary>Как выглядит сам мем</summary><figure class="detail-art detail-art-tall">${coverImage(exampleArt)}${credit(exampleArt)}</figure></details>` : ''}
  ${comparison(db, c)}
  ${c.history ? `<section class="word-history"><h2>Откуда взялось</h2><p data-nosnippet>${text(c.history)}</p></section>` : ''}
  ${sharing(c, imageVersion)}
