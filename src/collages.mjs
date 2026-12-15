@@ -34,3 +34,5 @@ export function wordCollage({slug}) {
  }
  throw new Error('Нет коллажа для ' + slug);
 }
+
+export const previewSize = art => Math.min(720, art.width, art.height);

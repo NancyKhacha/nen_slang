@@ -24,7 +24,7 @@ test('GitHub Pages word URLs, share images and sitemap resolve on the published 
  const cardUrl = new URL('term/shipperit/', published).href;
  assert.ok(html.includes(`<link rel="canonical" href="${cardUrl}">`));
  assert.ok(html.includes(`property="og:url" content="${cardUrl}"`));
- assert.ok(html.includes(`href="${path}/assets/og/shipperit.png" download`));
+ assert.ok(html.includes(`href="${path}/assets/cards/shipperit.png" download`));
  const expected = new URL('assets/og/shipperit.png', published);
  const actual = new URL(html.match(/property="og:image" content="([^"]+)"/)[1]);
  assert.equal(actual.origin + actual.pathname, expected.href);
@@ -32,7 +32,7 @@ test('GitHub Pages word URLs, share images and sitemap resolve on the published 
  const shared = new URL(cardUrl);
  shared.search = actual.search;
  assert.ok(html.includes(`id="share-address" type="url" readonly value="${shared.href}"`));
- assert.ok(html.includes(`https://t.me/share/url?url=${encodeURIComponent(shared.href)}&amp;text=`));
+ assert.ok(html.includes(`https://t.me/share/url?url=${encodeURIComponent(shared.href)}"`));
  assert.ok(existsSync(new URL('assets/og/shipperit.png', dist)));
  assert.ok(read('sitemap.xml').includes(`<loc>${cardUrl}</loc>`));
  assert.match(html, /name="robots" content="noindex,follow"/);

@@ -52,7 +52,7 @@ test('word search handles misspellings, keyboard layout, full questions and usef
  assert.ok(empty.includes('/collections/relationships'));
 });
 
-test('every published term has unique metadata and a downloadable 1200 by 630 PNG', () => {
+test('every term has a square collage, a title and short explanation, plus a separate downloadable card', () => {
  const titles=new Set(),descriptions=new Set(),shareTitles=new Set(),shareDescriptions=new Set(),images=new Set(),hashes=new Set();
  for (const c of allConcepts(data)) {
   const html=readFileSync(resolve(root,'dist/term/'+c.slug+'.html'),'utf8');
@@ -62,6 +62,8 @@ test('every published term has unique metadata and a downloadable 1200 by 630 PN
   const canonical=html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   assert.ok(title&&desc&&canonical&&imageURL,c.slug);
   const share=termShareCopy(c);
+  assert.equal(share.title,c.title);
+  assert.equal(share.description,share.lead);
   assert.ok(share.lead.length > 10 && share.lead.length <= 110,c.slug);
   assert.notEqual(share.lead,c.teaser?.trim(),c.slug);
   assert.notEqual(share.lead,c.definition.trim(),c.slug);
@@ -75,25 +77,31 @@ test('every published term has unique metadata and a downloadable 1200 by 630 PN
   const url=new URL(imageURL);
   assert.equal(url.origin,new URL(canonical).origin,c.slug);
   assert.equal(url.pathname,`/assets/og/${c.slug}.png`);
-  assert.ok(html.includes(`href="${url.pathname}" download="nen-${c.slug}.png"`));
+  const download = `/assets/cards/${c.slug}.png`;
+  assert.ok(html.includes(`href="${download}" download="nen-${c.slug}.png"`));
+  const card=readFileSync(resolve(root,'dist',download.slice(1)));
+  assert.equal(card.readUInt32BE(16),1200);
+  assert.equal(card.readUInt32BE(20),630);
   const file=readFileSync(resolve(root,'dist',url.pathname.slice(1)));
   assert.equal(file.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-  assert.equal(file.readUInt32BE(16),1200);
-  assert.equal(file.readUInt32BE(20),630);
+  const size=file.readUInt32BE(16);
+  assert.ok(size >= 320);
+  assert.equal(file.readUInt32BE(20),size);
+  for(const dimension of ['width','height']) assert.ok(html.includes(`property="og:image:${dimension}" content="${size}"`),c.slug);
   const hash=createHash('sha256').update(file).digest('hex');
   assert.equal(url.searchParams.get('v'),hash.slice(0,12));
   const shared=new URL(canonical);
   shared.search=url.search;
   assert.ok(html.includes(`id="share-address" type="url" readonly value="${shared.href}"`),c.slug);
-  assert.ok(html.includes(`https://t.me/share/url?url=${encodeURIComponent(shared.href)}&amp;text=`),c.slug);
+  assert.ok(html.includes(`https://t.me/share/url?url=${encodeURIComponent(shared.href)}"`),c.slug);
   hashes.add(hash);
   titles.add(title);descriptions.add(desc);images.add(imageURL);
   shareTitles.add(share.title);shareDescriptions.add(share.description);
  }
  for (const values of [titles,descriptions,shareTitles,shareDescriptions,images,hashes]) assert.equal(values.size,allConcepts(data).length);
  const example=readFileSync(resolve(root,'dist/term/shipperit.html'),'utf8');
- assert.match(example, /property="og:title" content="Шипперить — что это значит на подростковом\?"/);
- assert.match(example, /property="og:description" content="Представлять двух героев или знакомых романтической парой\. Энциклопедия молодёжной культуры НЭН\./);
+ assert.match(example, /property="og:title" content="Шипперить"/);
+ assert.match(example, /property="og:description" content="Представлять двух героев или знакомых романтической парой\."/);
  const randomExample=readFileSync(resolve(root,'dist/term/choppelganger.html'),'utf8');
  assert.match(randomExample,/property="og:description" content="Обидное прозвище для человека, которого считают менее привлекательным двойником\./);
 });

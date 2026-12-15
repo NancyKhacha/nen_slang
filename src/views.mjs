@@ -1,4 +1,4 @@
-import {hasMemeExample, memeExample, projectCollage, themeCollage, wordCollage} from './collages.mjs';
+import {hasMemeExample, memeExample, previewSize, projectCollage, themeCollage, wordCollage} from './collages.mjs';
 import {categoriesCopy, collectionMetadata, encyclopedia, project, termSearchCopy, termShareCopy, typeset} from './editorial.mjs';
 import {telegram, vk} from './share-icons.mjs';
 import {isHistorical, isCurrent, currentPool, freshConcepts, sortCatalog, publicSource} from './relevance.mjs';
@@ -44,6 +44,7 @@ const icons = {
 };
 
 export const teaser = c => c.teaser || '';
+export const downloadImage = c => `/assets/cards/${c.slug}.png`;
 export const termImage = c => `/assets/og/${c.slug}.png`;
 const projectImage = '/assets/images/cover-horizontal.png';
 const image = (path, {className = '', alt = '', width, height, priority = false} = {}) => path
@@ -69,6 +70,7 @@ function siteNav(path) {
 export function layout(title, content, {
  description = `${title.replace(/[!?.…]$/, '')}. Слова, мемы и тренды в энциклопедии молодёжной культуры НЭН.`,
  path = '/', noindex = false, ogImage = projectImage, ogAlt = `${project} ${encyclopedia} НЭН`,
+ ogWidth = 1200, ogHeight = 630, ogSite = `${project} · НЭН`,
  ogTitle = `${title} · НЭН`, ogDescription = description, type = 'website',
 } = {}) {
  const canonical = origin() + pageHref(path);
@@ -79,10 +81,10 @@ export function layout(title, content, {
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex || env.INDEXING_ENABLED !== 'true' ? 'noindex,follow' : 'index,follow'}">
 <link rel="canonical" href="${esc(canonical)}">
-<meta property="og:site_name" content="${esc(project)} · НЭН"><meta property="og:locale" content="ru_RU"><meta property="og:type" content="${type}">
+<meta property="og:site_name" content="${esc(ogSite)}"><meta property="og:locale" content="ru_RU"><meta property="og:type" content="${type}">
 <meta property="og:title" content="${esc(ogTitle)}"><meta property="og:description" content="${esc(ogDescription)}"><meta property="og:url" content="${esc(canonical)}">
-<meta property="og:image" content="${esc(shareImage)}">${shareImage.startsWith('https:') ? `<meta property="og:image:secure_url" content="${esc(shareImage)}">` : ''}<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(ogAlt)}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(ogTitle)}"><meta name="twitter:description" content="${esc(ogDescription)}"><meta name="twitter:image" content="${esc(shareImage)}"><meta name="twitter:image:alt" content="${esc(ogAlt)}">
+<meta property="og:image" content="${esc(shareImage)}">${shareImage.startsWith('https:') ? `<meta property="og:image:secure_url" content="${esc(shareImage)}">` : ''}<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="${ogWidth}"><meta property="og:image:height" content="${ogHeight}"><meta property="og:image:alt" content="${esc(ogAlt)}">
+<meta name="twitter:card" content="${ogWidth === ogHeight ? 'summary' : 'summary_large_image'}"><meta name="twitter:title" content="${esc(ogTitle)}"><meta name="twitter:description" content="${esc(ogDescription)}"><meta name="twitter:image" content="${esc(shareImage)}"><meta name="twitter:image:alt" content="${esc(ogAlt)}">
 <link rel="icon" href="${href('/assets/logo.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${href('/assets/fonts.css')}">
 <link rel="stylesheet" href="${href('/assets/slang.css')}"><script type="module" src="${href('/assets/static-app.js')}"></script>
 </head><body><a class="skip" href="#main">К содержанию</a>
@@ -378,11 +380,14 @@ export function catalog(db, url, collectionId = '', categoryId = '') {
 
 export function termMetadata(c, imageVersion = '') {
  const share = termShareCopy(c);
+ const art = wordCollage(c);
+ const size = previewSize(art);
  return {
   ...termSearchCopy(c),
   path:termPath(c), ogImage:termImage(c) + (imageVersion ? '?v=' + imageVersion : ''),
   ogTitle:share.title, ogDescription:share.description,
-  ogAlt:`${share.label}. ${share.prompt} ${project} ${encyclopedia} НЭН.`, type:'article',
+  ogWidth:size, ogHeight:size, ogSite:'НЭН',
+  ogAlt:art.alt || `Коллаж к слову «${share.title}»`, type:'article',
  };
 }
 
@@ -394,10 +399,10 @@ function sharing(c, imageVersion) {
  const share = termShareCopy(c);
  const title = encodeURIComponent(share.title);
  const message = [share.title, share.description, project].join('\n');
- const telegramUrl = 'https://t.me/share/url?url=' + url + '&text=' + encodeURIComponent(message);
+ const telegramUrl = 'https://t.me/share/url?url=' + url;
  const vkUrl = 'https://vk.com/share.php?url=' + url + '&title=' + title;
  const emailUrl = 'mailto:?subject=' + title + '&body=' + encodeURIComponent(message + '\n\n' + address);
- const png = href(termImage(c));
+ const png = href(downloadImage(c));
  const local = ['127.0.0.1', 'localhost', '[::1]'].includes(shareURL.hostname);
  return `<section class="sharing" aria-labelledby="share-heading" data-sharing>
  <div class="sharing-bar"><h2 id="share-heading">Поделиться<span> словом</span></h2>

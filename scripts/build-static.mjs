@@ -23,7 +23,7 @@ if (!pages) process.env.BASE_PATH = '';
 const indexing = process.env.INDEXING_ENABLED === 'true';
 const origin = process.env.PUBLIC_ORIGIN.replace(/\/$/, '');
 if (indexing && new URL(origin).hostname.endsWith('.vercel.app')) throw Error('Indexing requires the approved production PUBLIC_ORIGIN, not the demo.');
-const {home, catalog, catalogPageCount, detail, collectionsPage, about, layout, pageHref, termImage, termMetadata} = await import('../src/views.mjs');
+const {home, catalog, catalogPageCount, detail, collectionsPage, about, layout, pageHref, downloadImage, termImage, termMetadata} = await import('../src/views.mjs');
 const {translatePage, privacyPage, playPage} = await import('../src/static-pages.mjs');
 
 // Render the complete snapshot before switching the directory served by the live preview.
@@ -72,7 +72,8 @@ try {
  const shareCards = shareCardRenderer(resolve(root, 'public'));
  const imageVersions = new Map();
  for (const c of data.concepts.filter(c => !c.hidden)) {
-  const png = await shareCards.word(c);
+  const png = await shareCards.preview(c);
+  write(downloadImage(c).slice(1), await shareCards.download(c));
   const version = createHash('sha256').update(png).digest('hex').slice(0, 12);
   imageVersions.set(c.slug, version);
   write(termImage(c).slice(1), png);

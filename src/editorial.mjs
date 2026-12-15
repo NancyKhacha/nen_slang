@@ -10,7 +10,6 @@ export function typeset(text) {
 export const encyclopedia = 'Энциклопедия молодёжной культуры';
 export const project = 'Мам, ты не выкупаешь!';
 export const parentPurpose = 'Помогает родителям понимать подростков.';
-const parentGuide = `${encyclopedia} НЭН. ${parentPurpose}`;
 export const categoriesCopy = {
  slang: ['Подростковый сленг', 'Подростковый сленг и его значения', 'Что означают слова и выражения из речи подростков, переписки и соцсетей. Смотрим, в каких ситуациях их употребляют.'],
  people: ['Типажи и субкультуры', 'Молодёжные типажи и субкультуры', 'Кто такие скуфы, сигмы и пикми и почему у подростковых типажей появляются такие имена.'],
@@ -87,8 +86,7 @@ export function termShareCopy(word) {
   : characters.has(word.slug) ? 'Кто это в мемах про брейнрот?'
   : sharePrompts[category] || 'Что это значит?';
  const lead = wordPreviewExplanations[word.slug] || termLead(word);
- const title = word.title + ' — ' + prompt.charAt(0).toLocaleLowerCase('ru') + prompt.slice(1);
- return {label, prompt, lead, title, description:`${lead || title} ${parentGuide}`};
+ return {label, prompt, lead, title:word.title, description:lead};
 }
 
 export function termSearchCopy(word) {

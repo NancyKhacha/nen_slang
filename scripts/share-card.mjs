@@ -1,6 +1,6 @@
 import {resolve} from 'node:path';
 import {createCanvas, GlobalFonts, loadImage} from '@napi-rs/canvas';
-import {projectCollage, wordCollage} from '../src/collages.mjs';
+import {previewSize, projectCollage, wordCollage} from '../src/collages.mjs';
 import {encyclopedia, parentPurpose, project, termShareCopy, typeset} from '../src/editorial.mjs';
 
 const palette = {ink:'#2a2141', paper:'#f9f7f1', purple:'#8052cd', lavender:'#cdb7eb', soft:'#423c50'};
@@ -120,7 +120,18 @@ export function shareCardRenderer(publicDir) {
   return assets.get(path);
  }
  return {
-  async word(word) {
+  async preview(word) {
+   const art = wordCollage(word);
+   const image = await asset(art.path);
+   const size = previewSize(art);
+   const side = Math.min(image.width, image.height);
+   const canvas = createCanvas(size, size);
+   const ctx = canvas.getContext('2d');
+   ctx.imageSmoothingQuality = 'high';
+   ctx.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size);
+   return canvas.encode('png');
+  },
+  async download(word) {
    const art = wordCollage(word);
    const [logo, divider, image] = await Promise.all([asset('logo.svg'), asset('dividers/divider.svg'), asset(art.path)]);
    const {canvas, ctx} = newCard(1200, 630);
