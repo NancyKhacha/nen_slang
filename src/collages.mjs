@@ -7,7 +7,7 @@ const wordCollages = new Set([
  'emoji-thumb', 'keyboard-smash', 'minus-vibe', 'crush', 'fomo', 'brainrot',
 ]);
 const editorialTerms = new Set([
- 'anxiety-bag', 'book-retreat', 'cleantok', 'friendflation', 'glubokiy-lor', 'lor',
+ 'anxiety-bag', 'book-retreat', 'cleantok', 'friendflation', 'glubokiy-lor', 'investitsiya-v-lor', 'lor',
  'nonna-maxxing', 'side-quest', 'sidequest-maxxing', 'young-forty',
 ]);
 

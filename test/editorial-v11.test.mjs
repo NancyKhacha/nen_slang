@@ -39,6 +39,16 @@ test('every section and collection uses a different editorial collage', () => {
  assert.equal(hashes.size, pages.length);
 });
 
+test('featured collections occupy all three editorial columns in the intended order', () => {
+ const home = read('dist/index.html').toString();
+ const section = home.match(/<section id="collections"[^>]*>[\s\S]*?<\/section>/)[0];
+ const tiles = [...section.matchAll(/<div class="editorial-column"><article class="editorial-tile tile-(\w+)[\s\S]*?<a class="tile-link" href="\/collections\/([^\"]+)"/g)];
+ assert.deepEqual(tiles.map(([, format, slug]) => [format, slug]), [
+  ['wide', 'start-here'], ['tall', 'relationships'], ['square', 'words-of-year'],
+ ]);
+ assert.ok(section.indexOf('class="section-end"') > section.lastIndexOf('class="tile-link"'));
+});
+
 test('a concept uses its own illustration and offers matching icon controls and sharing menu', () => {
  for (const c of d.concepts) {
   const html = read(`dist/term/${c.slug}.html`).toString();
@@ -67,6 +77,8 @@ test('a concept uses its own illustration and offers matching icon controls and 
  assert.ok(skull.includes('/assets/images/collages/emoji-skull.webp'));
  const shipperit = read('dist/term/shipperit.html').toString();
  assert.ok(shipperit.includes('/assets/images/collages/shipperit.webp'));
+ const investment = read('dist/term/investitsiya-v-lor.html').toString();
+ assert.match(investment, /<figure class="detail-art">[\s\S]*?\/assets\/images\/editorial\/glossary-0\.jpg[\s\S]*?Roman Samborskyi \| Shutterstock \| Fotodom<\/figcaption><\/figure>/);
 });
 
 test('the meme section links to illustrated cards without repeating its category tag', () => {

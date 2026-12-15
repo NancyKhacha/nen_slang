@@ -134,16 +134,33 @@ function sectionCover(id) {
  const cover = themeCollage(id);
  return `<figure class="section-cover">${coverImage(cover)}${credit(cover)}</figure>`;
 }
-function editorialTiles(items, heading = 'h3') {
- return `<div class="editorial-tiles">${items.map(({url, cover, title, lead, tag, count, collection}) => {
-  const ratio = cover.width / cover.height;
-  const format = ratio >= 1.3 ? 'wide' : ratio <= .85 ? 'tall' : 'square';
-  return `<article class="editorial-tile${collection ? ' collection' : ''} tile-${format}">${rule(true)}
-  <a class="tile-link" href="${pageHref(url)}"><span class="tile-media">${coverImage({...cover, alt:''})}</span>
-  ${tag ? `<span class="tag tile-tag">${text(tag)}</span>` : ''}<${heading} class="tile-title">${text(title)}</${heading}>
+
+const collectionFormats = [
+ ['wide', 'square', 'tall'],
+ ['tall', 'wide', 'square'],
+ ['square', 'wide', 'tall'],
+];
+
+function editorialTile({url, cover, title, lead, tag, count, collection}, heading, column, index, featured) {
+ const ratio = cover.width / cover.height;
+ const format = collection ? collectionFormats[column][index % 3] : ratio >= 1.3 ? 'wide' : ratio <= .85 ? 'tall' : 'square';
+ return `<article class="editorial-tile tile-${format}${featured ? ' tile-feature' : ''}">${rule(true)}
+ <a class="tile-link" href="${pageHref(url)}"><span class="tile-media">${coverImage({...cover, alt:''})}</span>
+ <div class="tile-heading">${tag ? `<span class="tag tile-tag">${text(tag)}</span>` : ''}<${heading} class="tile-title">${text(title)}</${heading}></div>
+ ${lead || count ? `<div class="tile-body">
   ${lead ? `<p class="tile-lead"${collection ? '' : ' data-nosnippet'}>${text(lead)}</p>` : ''}
-  ${count ? `<span class="caption tile-count">${count} ${plural(count)}</span>` : ''}</a></article>`;
- }).join('')}</div>`;
+  ${count ? `<span class="caption tile-count">${count} ${plural(count)}</span>` : ''}
+ </div>` : ''}</a></article>`;
+}
+
+function editorialTiles(items, heading = 'h3') {
+ const columns = Array.from({length:Math.min(items.length, 3)}, (_, column) => {
+  const start = Math.ceil(column * items.length / 3);
+  const end = Math.ceil((column + 1) * items.length / 3);
+  const tiles = items.slice(start, end).map((item, index) => editorialTile(item, heading, column, index, (start + index) % 4 === 0));
+  return `<div class="editorial-column">${tiles.join('')}</div>`;
+ });
+ return `<div class="editorial-tiles">${columns.join('')}</div>`;
 }
 
 function wordTiles(words, heading, category = '') {
@@ -211,7 +228,7 @@ export function home(db) {
   <h2 class="section-head">Разделы энциклопедии</h2>${sectionNav(true)}
  </section>
  ${fresh.length ? `<section class="wrap home-section">${rule()}<h2 class="section-head">Что новенького?</h2>${wordTiles(fresh, 'h3')}<p class="section-end">${sectionLink('/catalog#query', 'Поиск по энциклопедии')}</p></section>` : ''}
- <section class="wrap home-section">${rule()}<h2 class="section-head">Подборки</h2>${collectionTiles(db, ['start-here', 'relationships', 'words-of-year'])}<p class="section-end">${sectionLink('/collections', 'Все подборки')}</p></section>`,
+ <section id="collections" class="wrap home-section">${rule()}<h2 class="section-head">Подборки</h2>${collectionTiles(db, ['start-here', 'relationships', 'words-of-year'])}<p class="section-end">${sectionLink('/collections', 'Все подборки')}</p></section>`,
  {
   description:'Энциклопедия молодёжной культуры НЭН для родителей. Подростковый сленг с примерами, значения мемов и эмодзи, объяснения трендов.',
   ogTitle:project + ' Энциклопедия молодёжной культуры НЭН',
