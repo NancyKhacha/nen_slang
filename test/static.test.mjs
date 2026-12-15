@@ -7,6 +7,7 @@ import {search,allConcepts,wordOfDay} from '../src/catalog-data.mjs';
 import {currentPool,isCurrent,publicSource} from '../src/relevance.mjs';
 import {phraseMatches} from '../src/phrasebook.mjs';
 import {catalog} from '../src/views.mjs';
+import {typeset} from '../src/editorial.mjs';
 const root=resolve(import.meta.dirname,'..');
 const data=JSON.parse(readFileSync(resolve(root,'data/catalog.json'),'utf8'));
 test('all 235 cards, source links, categories and collections are published',()=>{
@@ -75,4 +76,35 @@ test('every published term has unique metadata and a downloadable 1200 by 630 PN
   titles.add(title);descriptions.add(desc);images.add(imageURL);
  }
  for (const values of [titles,descriptions,images,hashes]) assert.equal(values.size,allConcepts(data).length);
+});
+
+
+test('sections and collections have distinct search metadata and static pagination', () => {
+ const read = path => readFileSync(resolve(root, 'dist', path), 'utf8');
+ const titles = new Set(), descriptions = new Set();
+ const pages = ['index.html', 'catalog.html', 'collections.html',
+  ...data.taxonomy.categories.map(c => 'category/' + c.id + '.html'),
+  ...data.taxonomy.collections.map(c => 'collections/' + c.id + '.html')];
+ for (const file of pages) {
+  const html = read(file);
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  assert.ok(title && description, file);
+  titles.add(title);
+  descriptions.add(description);
+ }
+ assert.equal(titles.size, pages.length);
+ assert.equal(descriptions.size, pages.length);
+ const slang = read('category/slang.html');
+ assert.match(slang, /href="\/category\/slang\/page\/2"/);
+ assert.doesNotMatch(slang, /href="\/term\/side-quest"/);
+ assert.match(read('category/trends.html'), /href="\/term\/side-quest"/);
+ const second = read('category/slang/page/2.html');
+ assert.match(second, /rel="canonical" href="[^"]+\/category\/slang\/page\/2"/);
+ assert.match(second, /aria-current="page" aria-label="Страница 2"/);
+ const links = html => [...html.matchAll(/class="word-link" href="\/term\/([^"]+)"/g)].map(match => match[1]);
+ assert.ok(links(second).length);
+ assert.ok(links(slang).every(slug => !links(second).includes(slug)));
+ assert.match(read('sitemap.xml'), /\/category\/slang\/page\/2<\/loc>/);
+ assert.equal(typeset('Мы и в школе, и на улице'), 'Мы и\u00a0в\u00a0школе, и\u00a0на\u00a0улице');
 });

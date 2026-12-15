@@ -1,18 +1,18 @@
 import {resolve} from 'node:path';
 import {createCanvas, GlobalFonts, loadImage} from '@napi-rs/canvas';
 import {projectCollage, wordCollage} from '../src/collages.mjs';
+import {encyclopedia, project, typeset} from '../src/editorial.mjs';
 
 const palette = {ink:'#2a2141', paper:'#f9f7f1', purple:'#8052cd', lavender:'#cdb7eb', soft:'#423c50'};
 const display = '"Share Fira Latin", "Share Fira Cyrillic", sans-serif';
 const body = '"Share Onest Latin", "Share Onest Cyrillic", sans-serif';
-const project = 'Мам, ты не выкупаешь!';
 const font = (ctx, size, isBody = false) => { ctx.font = `${isBody ? 400 : 700} ${size}px ${isBody ? body : display}`; };
 
 function wrapText(ctx, text, maxWidth) {
  if (!text) return [];
  const lines = [];
  let line = '';
- for (const word of text.split(/\s+/)) {
+ for (const word of typeset(text).split(/[ \t]+/)) {
   const next = line ? `${line} ${word}` : word;
   if (line && ctx.measureText(next).width > maxWidth) {
    lines.push(line);
@@ -24,30 +24,30 @@ function wrapText(ctx, text, maxWidth) {
  return [...lines, line];
 }
 
-function drawWord(ctx, word) {
+function drawWord(ctx, word, width) {
  // The picture represents the glyph. The caption carries the written name of the emoji.
  const label = word.title.replace(/^(?:[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\ufe0e\ufe0f\u200d]\s*)+/u, '') || word.title;
  const lead = (word.teaser || '').trim();
  font(ctx, 25, true);
- const notes = lead === word.definition.trim() ? [] : wrapText(ctx, lead, 568);
+ const notes = lead === word.definition.trim() ? [] : wrapText(ctx, lead, width - 32);
  let size = 96;
  let lines;
  for (; size > 36; size -= 4) {
   font(ctx, size);
-  lines = wrapText(ctx, label, 600);
-  if (lines.length <= 2 && lines.every(line => ctx.measureText(line).width <= 600)) break;
+  lines = wrapText(ctx, label, width);
+  if (lines.length <= 2 && lines.every(line => ctx.measureText(line).width <= width)) break;
  }
  font(ctx, size);
- lines = wrapText(ctx, label, 600);
+ lines = wrapText(ctx, label, width);
  ctx.textBaseline = 'middle';
  ctx.fillStyle = palette.ink;
  const step = size * 1.05;
  const noteHeight = notes.length ? 18 + notes.length * 33 : 0;
  const top = 338 - (lines.length * step + noteHeight) / 2;
- lines.forEach((line, i) => ctx.fillText(line, 64, top + (i + .5) * step, 600));
+ lines.forEach((line, i) => ctx.fillText(line, 64, top + (i + .5) * step, width));
  font(ctx, 25, true);
  ctx.fillStyle = palette.soft;
- notes.forEach((line, i) => ctx.fillText(line, 64, top + lines.length * step + 18 + (i + .5) * 33, 568));
+ notes.forEach((line, i) => ctx.fillText(line, 64, top + lines.length * step + 18 + (i + .5) * 33, width - 32));
 }
 
 function paper(ctx, points) {
@@ -117,22 +117,19 @@ export function shareCardRenderer(publicDir) {
   async word(word, taxonomy) {
    const category = taxonomy.categories.find(c => c.id === word.categories[0]);
    const art = wordCollage(word);
-   const [logo, image] = await Promise.all([asset('logo.svg'), asset(art.path)]);
+   const [logo, divider, image] = await Promise.all([asset('logo.svg'), asset('dividers/divider.svg'), art && asset(art.path)]);
    const {canvas, ctx} = newCard(1200, 630);
-   drawCollage(ctx, image, {x:917, y:306, w:479, h:404});
-   drawCredit(ctx, art.credit, 692, 557, 457);
+   if (art) {
+    drawCollage(ctx, image, {x:917, y:306, w:Math.min(479, 404 * art.width / art.height), h:404});
+    drawCredit(ctx, art.credit, 692, 557, 457);
+   }
    ctx.drawImage(logo, 64, 51, 108, 108 * logo.height / logo.width);
    font(ctx, 22);
    ctx.fillStyle = palette.purple;
-   ctx.fillText((category?.title || 'Словарь').toLocaleUpperCase('ru'), 64, 186, 600);
-   drawWord(ctx, word);
-   ctx.strokeStyle = palette.lavender;
-   ctx.lineWidth = 2;
-   ctx.beginPath();
-   ctx.moveTo(64, 505);
-   ctx.lineTo(617, 505);
-   ctx.lineTo(625, 497);
-   ctx.stroke();
+   ctx.fillText((category?.title || encyclopedia).toLocaleUpperCase('ru'), 64, 186, 600);
+   drawWord(ctx, word, art ? 600 : 1050);
+   const ruleWidth = art ? 561 : divider.width;
+   ctx.drawImage(divider, divider.width - ruleWidth, 0, ruleWidth, divider.height, 64, 500, ruleWidth, divider.height);
    font(ctx, 30);
    ctx.fillStyle = palette.ink;
    ctx.fillText(project, 64, 549);
@@ -151,12 +148,12 @@ export function shareCardRenderer(publicDir) {
    ctx.drawImage(logo, 57, 48, 108, 108 * logo.height / logo.width);
    font(ctx, vertical ? 68 : 82);
    ctx.fillStyle = palette.ink;
-   ctx.fillText('Мам, ты не', 54, vertical ? 201 : 275, 590);
+   ctx.fillText('Мам, ты', 54, vertical ? 201 : 275, vertical ? 493 : 590);
    ctx.fillStyle = palette.purple;
-   ctx.fillText('выкупаешь!', 54, vertical ? 272 : 366, 590);
+   ctx.fillText('не выкупаешь!', 54, vertical ? 272 : 366, vertical ? 493 : 590);
    font(ctx, 25, true);
    ctx.fillStyle = palette.soft;
-   ctx.fillText('Словарь молодёжной культуры', 57, vertical ? 331 : 448);
+   ctx.fillText(encyclopedia, 57, vertical ? 331 : 448);
    return canvas.encode('png');
   },
  };

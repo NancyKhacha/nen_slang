@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {card, teaser} from '../src/views.mjs';
+import {card, esc, teaser} from '../src/views.mjs';
+import {typeset} from '../src/editorial.mjs';
 import {themeCollage, wordCollage} from '../src/collages.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, root));
 const d = JSON.parse(read('data/catalog.json'));
-const m = JSON.parse(read('data/image-map.json'));
 
 test('each dictionary result has one link and an untruncated editorial teaser', () => {
  for (const c of d.concepts) {
@@ -39,19 +39,45 @@ test('every section and collection uses a different editorial collage', () => {
  assert.equal(hashes.size, pages.length);
 });
 
-test('term collage sources, credits and sharing controls stay available', () => {
+test('a concept uses its own illustration when available and shares through one text row', () => {
  for (const c of d.concepts) {
   const html = read(`dist/term/${c.slug}.html`).toString();
   const art = wordCollage(c);
-  assert.ok(read(`dist/assets/${art.path}`).length > 1024, c.slug);
-  assert.ok(html.includes(art.path), c.slug);
-  assert.ok(html.includes('aria-label="Скопировать ссылку"'));
-  assert.ok(html.includes('aria-label="Системное меню: поделиться"'));
-  const sources = html.indexOf('class="source-panel"'), related = html.indexOf('class="related"');
-  if (sources >= 0 && related >= 0) assert.ok(sources > related);
-  if (m.editorial[c.slug]) assert.ok(html.includes(m.editorial[c.slug].credit), c.slug);
+  if (art) {
+   assert.ok(read(`dist/assets/${art.path}`).length > 1024, c.slug);
+   assert.ok(html.includes(art.path), c.slug);
+   if (art.credit) assert.ok(html.includes(esc(typeset(art.credit))), c.slug);
+   const figure = html.indexOf('<figure class="detail-art');
+   const example = html.indexOf('Как это звучит');
+   if (example >= 0) assert.ok(example < figure, c.slug);
+   assert.ok(figure < html.indexOf('А мы говорили…'), c.slug);
+  } else {
+   assert.ok(!html.includes('<figure class="detail-art'), c.slug);
+  }
+  const share = html.match(/<section class="sharing"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(share, c.slug);
+  assert.equal((share.match(/<a\b/g) || []).length, 3, c.slug);
+  assert.match(share, />Telegram<.*>ВКонтакте<.*>PNG</s);
+  assert.doesNotMatch(html, /WhatsApp|wa\.me|data-share|data-copy|share-jump|Скопировать ссылку/i);
+  const related = html.match(/<section class="related"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.ok((related.match(/<li>/g) || []).length <= 2, c.slug);
  }
  const skull = read('dist/term/emoji-skull.html').toString();
  assert.ok(skull.includes('/assets/images/collages/emoji-skull.webp'));
- assert.ok(!skull.includes('/images/concepts/emoji-skull.svg'));
+ const shipperit = read('dist/term/shipperit.html').toString();
+ assert.ok(shipperit.includes('/assets/images/collages/shipperit.webp'));
+});
+
+test('the meme section links to illustrated cards without repeating its category tag', () => {
+ const listing = read('dist/category/memes.html').toString();
+ for (const slug of ['tralalero','ballerina-cappuccina','bombardiro','lirili-larila','six-seven']) {
+  const word = d.concepts.find(c => c.slug === slug), art = wordCollage(word);
+  assert.ok(art.path.startsWith('images/memes/'));
+  assert.ok(listing.includes(art.path), slug);
+  assert.ok(listing.includes('/term/' + slug), slug);
+ }
+ assert.doesNotMatch(listing, /class="tag tile-tag"/);
+ for (const name of ['divider','divider-tile']) {
+  assert.deepEqual(read(`dist/assets/dividers/${name}.svg`),read(`public/dividers/${name}.svg`));
+ }
 });

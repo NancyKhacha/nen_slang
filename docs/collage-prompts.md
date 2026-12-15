@@ -41,3 +41,21 @@ Top left: front-facing photographic closeup of a surprised adult with wide eyes 
 ## Палец вверх, клавиатурный смех, минус вайб, краш, FOMO и брейнрот
 
 Top left: tightly framed real black-and-white thumb up hand cutout with white contour, light violet paper. Top middle: analog photography of two translucent hands frantically typing on a classic keyboard, deep violet and slightly yellow paper lightning shape. Top right: black and white disappointed young person's side profile facing a tiny torn rain cloud folded from newspaper, lilac pale magenta and plum accents. Bottom left: anonymous real young adult's side smile and photo cut-out phone, a single rough printed magenta heart partly behind, warm pink. Bottom middle: person lying above sheets staring at their phone, juxtaposed with cut-paper monochrome photograph of a group laughing in a separate torn frame, violet. Bottom right: oversized real monochrome adult eye with real analog television static torn into long scraps past it, striking violet and magenta uneven paper no futuristic lighting.
+
+## Иллюстрация к «Шипперить»
+
+ImageGen использовал редакционный коллаж НЭН как образец техники. Готовый файл находится в public/images/collages/shipperit.webp.
+
+Create a single NEN magazine editorial collage for the Russian youth-culture encyclopedia entry «Шипперить», meaning a fan imagining two fictional characters as a couple. Use the existing NEN article cover as medium and art-direction reference only. The literal subject is a photographed teenage or young-adult fan's hands arranging two separate film-frame portrait cut-outs of fictional young adult actors side by side, angled toward each other, and adding a small handmade raspberry paper heart bridging the seam between the portraits. Preserve the visual idea of a fan assembling a pairing. Monochrome real-photo halftone cut-outs, warm off-white torn edges, sharply cut lilac and raspberry textured paper, subtle grain, ample breathing room, natural hands; no readable writing, brand marks, familiar celebrity likenesses or recognizable characters, no cartoon illustration. Quietly playful and specific, one visual idea, editor's art desk. Landscape 4:3 composition with the two photographs and hands visible in the central square, safe for editorial crops.
+
+## Визуальные примеры мемов
+
+Локальные файлы хранятся в public/images/memes/. Источники и условия использования указаны на страницах Wikimedia Commons.
+
+| Понятие | Файл-источник | Пометка источника |
+|---|---|---|
+| Тралалеро Тралала | [Tralalero Tralala.webp](https://commons.wikimedia.org/wiki/File:Tralalero_Tralala.webp) | PD-algorithm |
+| Балерина Капучина | [Ballerina Cappucina.webp](https://commons.wikimedia.org/wiki/File:Ballerina_Cappucina.webp) | PD-algorithm |
+| Бомбардиро Крокодило | [Bombardiro Crocodillo.jpg](https://commons.wikimedia.org/wiki/File:Bombardiro_Crocodillo.jpg) | PD-algorithm |
+| Лирили Ларила | [Lirilì Larilà.webp](https://commons.wikimedia.org/wiki/File:Liril%C3%AC_Laril%C3%A0.webp) | PD-algorithm |
+| Сикс-севен | [67 Meme Performance](https://commons.wikimedia.org/wiki/File:67_Meme_Performance_(6-7,_6_7).gif) | Kpubkalanami, CC0 1.0, один кадр из демонстрации |

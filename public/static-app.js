@@ -1,13 +1,14 @@
 import {catalogResults, dailyWord, esc, href, plural, topicSuggestions} from './modules/views.mjs';
 import {allConcepts, search} from './modules/catalog-data.mjs';
 import {currentPool} from './modules/relevance.mjs';
+import {typeset} from './modules/editorial.mjs';
 
 const path = location.pathname.replace(/\/$/, '') || '/';
 const readQuery = () => (new URL(location.href).searchParams.get('q') || '').trim().slice(0, 160);
 let pending;
 export function loadCatalog() {
  return pending ||= fetch(href('/assets/catalog.json')).then(response => {
-  if (!response.ok) throw new Error('Словарь не загрузился. Попробуйте обновить страницу.');
+  if (!response.ok) throw new Error('Не удалось загрузить список понятий. Попробуйте обновить страницу.');
   return response.json();
  }).catch(error => {
   pending = undefined;
@@ -73,7 +74,7 @@ function setupSuggestions(area) {
    const data = await loadCatalog();
    if (request !== revision || query !== input.value.trim() || document.activeElement !== input) return;
    const found = search(data, {q:query});
-   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${href('/term/' + c.slug)}">${esc(c.title)}</a></li>`).join('')}</ul><a class="all-results" href="${href('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) <span aria-hidden="true">→</span></a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
+   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${href('/term/' + c.slug)}">${esc(typeset(c.title))}</a></li>`).join('')}</ul><a class="all-results" href="${href('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) <span aria-hidden="true">→</span></a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
    status.textContent = found.length ? `Найдено ${found.length} ${plural(found.length)}. Используйте стрелки для перехода к подсказкам.` : 'Ничего не нашли.';
    box.hidden = false;
   } catch {
@@ -142,7 +143,7 @@ function setupCatalog() {
   if (tools) tools.hidden = !!url.searchParams.get('q')?.trim();
   if (initial) results.hidden = true;
   results.setAttribute('aria-busy', 'true');
-  status.textContent = 'Загружаем словарь…';
+  status.textContent = 'Загружаем понятия…';
   try {
    const data = await loadCatalog();
    if (request !== revision) return;
@@ -163,7 +164,7 @@ function setupCatalog() {
    status.textContent = results.querySelector('.results-head').textContent.trim();
    document.querySelector('.runtime-notice')?.remove();
   } catch {
-   if (request === revision) showError('Словарь не загрузился. Попробуйте обновить страницу.');
+   if (request === revision) showError('Не удалось загрузить список понятий. Попробуйте обновить страницу.');
   } finally {
    if (request === revision) {
     results.hidden = false;
@@ -176,6 +177,7 @@ function setupCatalog() {
  if (form) {
   function update(query) {
    const next = new URL(location.href);
+   next.pathname = href('/catalog');
    if (query) next.searchParams.set('q', query);
    else next.searchParams.delete('q');
    next.searchParams.delete('page');
@@ -215,32 +217,17 @@ document.addEventListener('click', async event => {
   event.preventDefault();
   try { await randomWord(); }
   catch { showError('Случайное слово не загрузилось. Попробуйте ещё раз.'); }
-  return;
- }
- const share = event.target.closest('[data-share], [data-copy]');
- if (!share) return;
- const status = document.getElementById('copy-status');
- const url = document.querySelector('link[rel=canonical]').href;
- try {
-  if (share.hasAttribute('data-share')) {
-   await navigator.share({title:document.querySelector('.detail h1').textContent, url});
-  } else {
-   await navigator.clipboard.writeText(url);
-   status.textContent = 'Ссылка скопирована';
-  }
- } catch (error) {
-  if (error.name !== 'AbortError') status.textContent = 'Скопируйте ссылку из адресной строки.';
  }
 });
 
 const searchArea = document.querySelector('[data-suggest]');
 if (searchArea) setupSuggestions(searchArea);
-if (path === '/catalog' || path.startsWith('/category/') || path.startsWith('/collections/')) setupCatalog();
-if (path === '/random') randomWord().catch(() => showError('Случайное слово не загрузилось. Откройте словарь.'));
+if (path === '/catalog' || path.startsWith('/catalog/page/') || path.startsWith('/category/') || path.startsWith('/collections/')) setupCatalog();
+if (path === '/random') randomWord().catch(() => showError('Случайное слово не загрузилось. Откройте каталог.'));
 if (path === '/translate') loadCatalog().then(async data => {
  const {setupPhrasebook} = await import('./static-phrasebook.js');
  setupPhrasebook(data);
-}).catch(() => showError('Не удалось загрузить словарь.'));
+}).catch(() => showError('Не удалось загрузить список понятий.'));
 
 const daySlot = document.querySelector('[data-daily-word]');
 if (daySlot) {
@@ -256,6 +243,3 @@ if (daySlot) {
   if (!document.hidden && day !== today) { day = today; refreshDay(); }
  });
 }
-
-document.querySelectorAll('[data-copy]').forEach(button => { button.hidden = false; });
-if (navigator.share) document.querySelectorAll('[data-share]').forEach(button => { button.hidden = false; });
