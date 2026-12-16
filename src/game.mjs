@@ -1,4 +1,4 @@
-import {coverImage, credit, esc, pageHref} from './views.mjs';
+import {coverImage, credit, esc, icons, pageHref} from './views.mjs';
 import {wordCollage} from './collages.mjs';
 import {termShareCopy, typeset} from './editorial.mjs';
 
@@ -73,11 +73,11 @@ export function startGame(root, data, replay = false) {
      const feedback = root.querySelector('.game-feedback');
      feedback.innerHTML = `<h3>${correct ? 'Верно!' : 'Правильный ответ — ' + text(answer.title)}</h3>
       <p>${text(termShareCopy(answer).lead)}</p>
-      <a href="${pageHref('/term/' + answer.slug)}">Как это звучит →</a>`;
+      <a href="${pageHref('/term/' + answer.slug)}">Как это звучит ${icons.arrow}</a>`;
      const next = document.createElement('button');
      next.type = 'button';
      next.className = 'button';
-     next.textContent = i === round.length-1 ? 'Узнать результат' : 'Дальше →';
+     next.innerHTML = i === round.length-1 ? 'Узнать результат' : `Дальше ${icons.arrow}`;
      next.onclick = () => render(true);
      root.append(next);
      next.focus({preventScroll:true});

@@ -32,6 +32,35 @@ button, input { color: inherit; font: inherit; }
 button { cursor: pointer; }
 strong { font-weight: 600; }
 img { display: block; max-width: 100%; height: auto; }
+/* Solar Icon Set · 480 Design. Asset paths resolve relative to slang.css. */
+.solar { display: inline-grid; place-items: center; vertical-align: middle; flex: none; width: 24px; height: 24px; pointer-events: none; }
+.solar::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask: var(--solar-icon) center / contain no-repeat;
+  mask: var(--solar-icon) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+.solar-home { --solar-icon: url('./solar/home.svg'); }
+.mobile-nav [aria-current] .solar-home { --solar-icon: url('./solar/home-bold.svg'); }
+.solar-search { --solar-icon: url('./solar/search.svg'); }
+.mobile-nav [aria-current] .solar-search { --solar-icon: url('./solar/search-bold.svg'); }
+.solar-translate { --solar-icon: url('./solar/translate.svg'); }
+.mobile-nav [aria-current] .solar-translate { --solar-icon: url('./solar/translate-bold.svg'); }
+.solar-game { --solar-icon: url('./solar/game.svg'); }
+.mobile-nav [aria-current] .solar-game { --solar-icon: url('./solar/game-bold.svg'); }
+.solar-magic { --solar-icon: url('./solar/magic-bold.svg'); }
+.solar-clear { --solar-icon: url('./solar/clear-bold.svg'); }
+.solar-copy { --solar-icon: url('./solar/copy.svg'); }
+.solar-share { --solar-icon: url('./solar/share.svg'); }
+.solar-download { --solar-icon: url('./solar/download.svg'); }
+.solar-link { --solar-icon: url('./solar/link.svg'); }
+.solar-back { --solar-icon: url('./solar/back.svg'); }
+.solar-arrow { --solar-icon: url('./solar/arrow.svg'); }
+.solar-external { --solar-icon: url('./solar/external.svg'); }
+
 svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical-align: middle; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 ::selection { color: var(--ink); background: var(--divider); }
@@ -84,7 +113,7 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 .button.outline { border-color: var(--ink); background: transparent; color: var(--ink); }
 .button.outline:hover { border-color: var(--accent); background: var(--plate); color: var(--ink); }
 .text-link { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--ink); font-size: 14px; font-weight: 600; }
-.text-link svg { width: 18px; height: 18px; color: var(--accent); }
+.text-link .solar { color: var(--accent); }
 .eyebrow { color: var(--accent); font: 600 13px/1.4 var(--display); letter-spacing: .085em; text-transform: uppercase; }
 .tag { display: block; width: fit-content; color: var(--accent); font: italic 500 14px/1.35 var(--display); }
 .caption, figcaption { color: var(--soft); font-size: 12px; line-height: 1.5; }
@@ -137,7 +166,6 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
   background: transparent;
   color: var(--accent);
 }
-.search-submit svg { width: 25px; height: 25px; }
 .search-submit:hover { background: var(--plate); }
 .search input {
   display: block;
@@ -284,7 +312,7 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 .breadcrumb { margin-bottom: 18px; }
 .breadcrumb a { display: inline-flex; min-height: 44px; align-items: center; gap: 9px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
 .breadcrumb a:hover { color: var(--accent); text-decoration: underline; }
-.breadcrumb svg { color: var(--accent); }
+.breadcrumb .solar { color: var(--accent); }
 .listing-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(215px, 33%); align-items: center; gap: 20px 46px; margin-bottom: 30px; }
 .section-cover { justify-self: end; width: min(100%, 394px); }
 .section-cover img { width: 100%; aspect-ratio: 1.5; object-fit: cover; border-radius: var(--r); }
@@ -508,9 +536,8 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
     background: var(--white);
   }
   .mobile-nav a { display: flex; min-width: 0; min-height: 59px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; text-decoration: none; }
-  .mobile-nav svg { width: 22px; height: 22px; }
   .mobile-nav a:focus-visible { border-radius: 24px; outline-offset: -4px; }
-  .mobile-nav a:nth-child(3) svg { width: 32px; height: 32px; margin-block: -5px; background: var(--accent); color: white; border-radius: 50%; padding: 5px; }
+  .mobile-nav .solar-magic { width: 34px; height: 34px; margin-block: -5px; background: var(--accent); color: white; border-radius: 50%; }
   .mobile-nav a[aria-current] span { text-decoration: underline; text-decoration-thickness: 2px; }
   .keyboard-visible .mobile-nav { display: none; }
   .search input { font-size: 16px; }
@@ -629,9 +656,9 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
  padding: 12px 0; border: 0; background: transparent; border-top: 1px solid var(--divider);
 }
 .phrase-samples button { font: 600 19px/1.2 var(--display); }
-.phrase-samples button:hover, .phrase-samples svg { color: var(--accent); }
+.phrase-samples button:hover, .phrase-samples .solar { color: var(--accent); }
 .phrase-samples img { width: 54px; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); }
-.phrase-samples svg, .sample-line button { margin-left: auto; }
+.phrase-samples .solar, .sample-line button { margin-left: auto; }
 .phrase-answer { margin: 24px 0; }
 .phrase-answer + .phrase-answer { padding-top: 24px; border-top: 2px solid var(--accent); }
 .phrase-answer header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -644,7 +671,6 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 .sample-line p { font: 600 21px/1.25 var(--display); margin-top: 3px; }
 .sample-line small { color: var(--soft); }
 .sample-line button { padding: 6px; min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 13px; color: #6539a9; }
-.sample-line svg { width: 22px; height: 22px; }
 .phrase-empty a, .phrase-answer .text-link { display: flex; align-items: center; min-height: 44px; }
 .phrase-empty { margin-bottom: 20px; }
 /* Игра на одном телефоне */
@@ -705,5 +731,5 @@ svg { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical
 .phrase-topics summary::after { content:'+'; color: var(--accent); font-size: 24px; }
 .phrase-topics details[open] summary::after { content:'−'; }
 .phrase-topics button { background: none; width:100%; text-align: left; border: 0; border-top: 1px solid var(--plate); }
-.phrase-topics button:hover, .phrase-topics button svg { color:var(--accent); }
+.phrase-topics button:hover, .phrase-topics button .solar { color:var(--accent); }
 .phrase-answer h2[tabindex="-1"]:focus { outline:none; }

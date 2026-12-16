@@ -27,22 +27,13 @@ const sectionName = c => shortCategory[c.categories[0]] || '';
 const termPath = c => '/term/' + c.slug;
 const text = value => esc(typeset(value));
 const rule = (light = false) => `<span class="speech-rule${light ? ' speech-rule-light' : ''}" aria-hidden="true"></span>`;
-const lineIcon = body => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+// Solar by 480 Design. CSS chooses Linear / Bold from the active navigation state.
+const solar = name => `<i class="solar solar-${name}" aria-hidden="true"></i>`;
 export const icons = {
- translate: lineIcon('<path d="M3 4h13v10H8l-5 4zM16 9h5v12l-4-3h-6v-4M7 9h.1m2.5 0h.1m2.5 0h.1"/>'),
- dice: lineIcon('<rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(-10 12 12)"/><path stroke-width="3" d="M7.5 9h.01M12 12h.01M16.5 15h.01"/>'),
- game: lineIcon('<path d="M9 6h6c4 0 5 2 6 8s-2 7-6 2H9c-4 5-7 4-6-2s2-8 6-8Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2-2h.1" />'),
- home: lineIcon('<path d="m3 10 9-7 9 7m-2-1v11H5V9m5 11v-6h4v6"/>'),
- search: lineIcon('<circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4 4"/>'),
- collections: lineIcon('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
- shuffle: lineIcon('<path d="M3 6h2c5 0 6 12 11 12h5m-4-4 4 4-4 4M3 18h2c1.7 0 3-1.6 4.1-3.6m5-7.5C14.7 6.3 15.3 6 16 6h5m-4-4 4 4-4 4"/>'),
- arrow: lineIcon('<path d="M4 12h15m-6-6 6 6-6 6"/>'),
- upRight: lineIcon('<path d="M6 18 18 6M8 6h10v10"/>'),
- back: lineIcon('<path d="M20 12H5m6-6-6 6 6 6"/>'),
- clear: lineIcon('<path d="m6 6 12 12M18 6 6 18"/>'),
- download: lineIcon('<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>'),
- link: lineIcon('<path d="M10 13.5a4 4 0 0 0 5.7 0l3.8-3.8a4 4 0 0 0-5.7-5.7l-2.1 2.1m.3 4.4a4 4 0 0 0-5.7 0l-3.8 3.8a4 4 0 0 0 5.7 5.7l2.1-2.1"/>'),
- share: lineIcon('<path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>'),
+ home: solar('home'), search: solar('search'), random: solar('magic'),
+ translate: solar('translate'), game: solar('game'), clear: solar('clear'),
+ arrow: solar('arrow'), upRight: solar('external'), back: solar('back'),
+ download: solar('download'), link: solar('link'), copy: solar('copy'), share: solar('share'),
 };
 
 export const teaser = c => c.teaser || '';
@@ -63,10 +54,10 @@ function siteNav(path) {
  return `<header class="header"><div class="wrap masthead">
  <a class="brand" href="${href('/')}" aria-label="НЭН. ${encyclopedia}. На главную">${logo()}<span>Энциклопедия<br>молодёжной культуры</span></a>
  <nav class="nav" aria-label="Основная навигация">${item('/catalog', 'Поиск')}${item('/collections', 'Подборки')}${item('/category/past', 'Для олдов')}${item('/translate', 'Переводчик')}${item('/play', 'Батл')}</nav>
- ${link('/random', `${icons.shuffle}<span>Случайное слово</span>`, 'button outline random-top')}
+ ${link('/random', `${icons.random}<span>Случайное слово</span>`, 'button outline random-top')}
  ${link('/about', 'О проекте', 'about-mobile')}
  </div></header>
- <nav class="mobile-nav" aria-label="Основная навигация">${item('/', 'Главная', icons.home)}${item('/catalog', 'Поиск', icons.search)}${item('/random', 'Наугад', icons.dice)}${item('/translate', 'Переводчик', icons.translate)}${item('/play', 'Батл', icons.game)}</nav>`;
+ <nav class="mobile-nav" aria-label="Основная навигация">${item('/', 'Главная', icons.home)}${item('/catalog', 'Поиск', icons.search)}${item('/random', 'Наугад', icons.random)}${item('/translate', 'Переводчик', icons.translate)}${item('/play', 'Батл', icons.game)}</nav>`;
 }
 
 export function layout(title, content, {
@@ -504,7 +495,7 @@ export function collectionsPage(db) {
 }
 
 export function about() {
- return layout('О проекте «Мам, ты не выкупаешь!»', `<section class="wrap section prose"><h1>О проекте</h1><p class="intro">${text('«Мам, ты не выкупаешь!» — энциклопедия молодёжной культуры от НЭН.')}</p><p>${text('Объясняем, о чём говорят подростки и над чем смеются, чтобы родителям было проще понимать своих детей.')}</p><p>${text('В карточках — значения слов, примеры из переписки и ссылки на статьи НЭН.')}</p>${sectionLink('/catalog#query', 'Поиск по энциклопедии')}</section>`, {
+ return layout('О проекте «Мам, ты не выкупаешь!»', `<section class="wrap section prose"><h1>О проекте</h1><p class="intro">${text('«Мам, ты не выкупаешь!» — энциклопедия молодёжной культуры от НЭН.')}</p><p>${text('Объясняем, о чём говорят подростки и над чем смеются, чтобы родителям было проще понимать своих детей.')}</p><p>${text('В карточках — значения слов, примеры из переписки и ссылки на статьи НЭН.')}</p>${sectionLink('/catalog#query', 'Поиск по энциклопедии')}<p class="caption">Иконки <a href="https://www.figma.com/community/file/1166831539721848736">Solar</a> от 480 Design. Лицензия <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Цвета адаптированы для НЭН.</p></section>`, {
   path:'/about', description:'«Мам, ты не выкупаешь!» — редакционная энциклопедия НЭН для тех, кому интересно, о чём говорят подростки и над чем они смеются.',
  });
 }

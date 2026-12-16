@@ -61,9 +61,9 @@ function result({card, kind, reply}, query) {
   ${card?.warning?`<p>${esc(card.warning)}</p>`:''}
   ${variants.map(([line,tone])=>`<div class="sample-line"><div><small>${esc(tone)}</small><p>${esc(line)}</p></div>
    <button type="button" aria-label="Скопировать фразу «${esc(line)}»" data-copy="${esc(line)}">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></svg>
+    ${icons.copy}
    </button></div>`).join('')}
-  ${url?`<a class="text-link" href="${url}">Подробнее о выражении →</a>`:''}</article>`;
+  ${url?`<a class="text-link" href="${url}">Подробнее о выражении ${icons.arrow}</a>`:''}</article>`;
 }
 
 export function setupPhrasebook(data){
@@ -121,7 +121,7 @@ export function setupPhrasebook(data){
   const line=button.closest('.sample-line');
   try {
    await navigator.clipboard.writeText(button.dataset.copy);
-   const icon=button.querySelector('svg');
+   const icon=button.querySelector('.solar-copy');
    if(!icon)return;
    button.textContent='Готово';
    setTimeout(()=>button.replaceChildren(icon),1500);

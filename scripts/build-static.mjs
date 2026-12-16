@@ -108,7 +108,7 @@ try {
  }
  write('404.html', layout('Страница не найдена',
   `<section class="wrap section"><h1>Кажется, мы потеряли лор</h1><p>Такой страницы нет.</p><a class="button" href="${pageHref('/catalog')}">К поиску</a></section>`, {noindex:true}));
- for (const file of ['fonts.css', 'slang.css', 'logo.svg', 'fonts', 'dividers']) {
+ for (const file of ['fonts.css', 'slang.css', 'logo.svg', 'fonts', 'dividers', 'solar']) {
   cpSync(resolve(root, 'public', file), resolve(next, 'assets', file), {recursive:true});
  }
  for (const folder of ['collages', 'editorial', 'memes']) {

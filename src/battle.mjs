@@ -121,7 +121,7 @@ export function startBattle(root,data){
     root.querySelector('.game-feedback').innerHTML=`<strong>${guess===q.answer?'Верно!':'Мимо! Правильный ответ — «'+text(q.answer)+'».'}</strong><p>${text(q.detail)}</p>`;
     const next=document.createElement('button');
     next.className='button';
-    next.textContent=i<4?'Дальше →':r?'Узнать результат':'Передать телефон';
+    next.innerHTML=i<4?`Дальше ${icons.arrow}`:r?'Узнать результат':'Передать телефон';
     next.onclick=()=>i<4?ask(r):r?finish():handoff();
     root.append(next);
     next.focus({preventScroll:true});

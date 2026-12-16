@@ -97,7 +97,7 @@ test('one search action, compact navigation and matching editorial phrases', () 
   const page = read('dist/' + file + '.html');
   const form = page.match(/<form class="search global-search"[\s\S]*?<\/form>/)[0];
   assert.match(form, /placeholder="Например, кринж, аура, скуф"/);
-  assert.match(form, /type="submit" aria-label="Искать"><svg/);
+  assert.match(form, /type="submit" aria-label="Искать"><i class="solar solar-search" aria-hidden="true"/);
   assert.equal((form.match(/type="submit"/g) || []).length, 1);
   assert.doesNotMatch(page, /search-examples|>Найти<|В[\s\u00a0]наше время…/);
  }

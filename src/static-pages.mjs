@@ -49,6 +49,6 @@ export function playPage(data, inlineApp) {
   <script type="application/json" id="game-data">${snapshot}</script>
   <div data-game><p role="status">Готовим вопросы…</p>
   <noscript>Для игры включите JavaScript.</noscript></div>
-  <a class="text-link" href="${pageHref('/category/past')}">Все сравнения поколений →</a>
+  <a class="text-link" href="${pageHref('/category/past')}">Все сравнения поколений ${icons.arrow}</a>
  </section>`, {path:'/play', inlineApp, noindex:true, description:'Два поколения, один телефон и десять вопросов. Родители угадывают сленг подростков, а подростки — выражения родителей.'});
 }

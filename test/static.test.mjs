@@ -292,3 +292,23 @@ test('usage signals require explicit evidence and keep archived terms separate',
  assert.equal(phraseMatches(pub,'газ').items[0]?.card.slug,'gaz');
  for(const c of pub.concepts)assert.deepEqual(usageSignal(c,now),usageSignal(data.concepts.find(x=>x.id===c.id),now));
 });
+
+test('Solar assets ship with the stylesheet and all five mobile actions',()=>{
+ const css=readFileSync(resolve(root,'dist/assets/slang.css'),'utf8');
+ const files=new Set([...css.matchAll(/url\('\.\/solar\/([\w-]+\.svg)'\)/g)].map(match=>match[1]));
+ assert.ok(files.size>=17);
+ assert.deepEqual(files,new Set(readdirSync(resolve(root,'public/solar')).filter(file=>file.endsWith('.svg'))));
+ for(const file of files){
+  const asset=readFileSync(resolve(root,'dist/assets/solar',file));
+  assert.ok(asset.length>0,file);
+  assert.deepEqual(asset,readFileSync(resolve(root,'public/solar',file)));
+ }
+ for(const page of ['index','catalog','translate','play']){
+  const html=readFileSync(resolve(root,'dist',page+'.html'),'utf8');
+  const nav=html.match(/<nav class="mobile-nav"[^>]*>(.*?)<\/nav>/s)?.[1];
+  assert.ok(nav,page);
+  const icons=[...nav.matchAll(/class="solar solar-([\w-]+)" aria-hidden="true"/g)].map(match=>match[1]);
+  assert.deepEqual(icons,['home','search','magic','translate','game'],page);
+ }
+ assert.match(readFileSync(resolve(root,'dist/about.html'),'utf8'),/Solar.*480 Design.*CC BY 4\.0/);
+});

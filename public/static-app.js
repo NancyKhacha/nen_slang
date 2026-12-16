@@ -1,6 +1,6 @@
 import {setupMeter} from './modules/cringe-meter.mjs';
 import {wordCollage} from './modules/collages.mjs';
-import {base, catalogResults, coverImage, dailyWord, esc, href, pageHref, plural, topicSuggestions} from './modules/views.mjs';
+import {base, icons, catalogResults, coverImage, dailyWord, esc, href, pageHref, plural, topicSuggestions} from './modules/views.mjs';
 import {allConcepts, search} from './modules/catalog-data.mjs';
 import {currentPool} from './modules/relevance.mjs';
 import {typeset, termShareCopy} from './modules/editorial.mjs';
@@ -76,7 +76,7 @@ function setupSuggestions(area) {
    const data = await loadCatalog();
    if (request !== revision || query !== input.value.trim() || document.activeElement !== input) return;
    const found = search(data, {q:query});
-   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${pageHref('/term/' + c.slug)}">${coverImage({...wordCollage(c), alt:''})}<strong>${esc(typeset(c.title))}</strong><small>${esc(typeset(termShareCopy(c).lead))}</small></a></li>`).join('')}</ul><a class="all-results" href="${pageHref('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) <span aria-hidden="true">→</span></a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
+   box.innerHTML = found.length ? `<ul>${found.slice(0, 5).map(c => `<li><a href="${pageHref('/term/' + c.slug)}">${coverImage({...wordCollage(c), alt:''})}<strong>${esc(typeset(c.title))}</strong><small>${esc(typeset(termShareCopy(c).lead))}</small></a></li>`).join('')}</ul><a class="all-results" href="${pageHref('/catalog')}?q=${encodeURIComponent(query)}">Все результаты (${found.length}) ${icons.arrow}</a>` : `<p>Ничего не нашли. Попробуйте другое написание.</p>${topicSuggestions(data, query)}`;
    status.textContent = found.length ? `Найдено ${found.length} ${plural(found.length)}. Используйте стрелки для перехода к подсказкам.` : 'Ничего не нашли.';
    box.hidden = false;
   } catch {
